@@ -1,44 +1,266 @@
 <template>
-  <div
-    id="crx-injected-top-tabs"
-    class="fixed inset-x-0 top-0 h-10 flex items-center gap-2 px-3 text-white z-[2147483646] shadow"
-  >
-    <button
-      v-for="(tab, idx) in tabs"
-      :key="tab.key"
-      class="crx-tab-button h-[26px] px-2.5 rounded-md border border-white/10 bg-white/10 text-xs transition"
-      :class="{ 'bg-emerald-500 border-emerald-500': idx === activeIndex }"
-      @click="selectTab(tab.key, idx)"
+  <div>
+    <!-- 顶部标签栏 -->
+    <div
+      id="crx-injected-top-tabs"
+      class="fixed inset-x-0 top-0 h-10 flex items-center justify-between gap-2
+       px-3 text-white z-[2147483646] shadow-lg bg-gray-900 backdrop-blur-sm"
     >
-      <!-- 把overview放到最右边 -->
-      {{ tab.label }}
-    </button>
+      <div class="flex items-center space-x-2 justify-center">
+        <input v-model="phoneNumber"
+          class="px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+         type="text" placeholder="input you phone auth"></input>
+         <button @click="login" class="w-full px-4 py-2 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 transition-colors"
+         >登录</button>
+      </div>
+      <button
+        v-for="(tab, idx) in tabs"
+        :key="tab.key"
+        class="crx-tab-button h-[26px] px-2.5 rounded-md
+         border border-white/10 bg-white/10 
+         text-xs transition-all duration-150 hover:bg-white/20"
+        :class="{ 'bg-emerald-500 border-emerald-500': idx === activeIndex }"
+        @click="selectTab(tab.key, idx)"
+      >
+        {{ tab.label }}
+      </button>
+    </div>
+
+    <!-- <div
+      v-if="sidebarOpened"
+      class="fixed inset-0 transition-opacity duration-300"
+      @click="closeSidebar"
+    ></div> -->
+
+    <!-- 管理系统风格侧边栏 -->
+    <aside
+      id="crx-injected-right-sidebar"
+      :class="[
+        { open: sidebarOpened },
+        'fixed top-10 right-0    flex bg-[#111b21] text-[#e9edef] z-[2147483647] shadow-xl transform transition-transform duration-300 ease-in-out',
+        sidebarOpened ? 'translate-x-0' : 'translate-x-full'
+      ]"  style="width: 35rem;">
+      <!-- 侧边栏导航 -->
+      <div class="bg-[#0f1419] border-r border-white/10 flex flex-col " style="width: 150px;">
+        <div class="p-4 border-b border-white/10">
+          <h2 class="text-lg font-semibold text-white">功能管理</h2>
+          <p class="text-xs text-gray-400 mt-1">WhatsApp 助手工具</p>
+        </div>
+        
+        <nav class="flex-1 p-2 flex-nowrap">
+          <div class="space-y-1  ">
+            <button
+              v-for="feature in features"
+              :key="feature.key"
+              class="w-full text-left px-3 py-2 rounded-lg text-sm transition-colors"
+              :class="[
+                activeFeature === feature.key 
+                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' 
+                  : 'text-gray-300 hover:bg-white/5 hover:text-white'
+              ]"
+              @click="selectFeature(feature.key)"
+            >
+              <div class="flex items-center gap-3">
+                <span class="text-lg">{{ feature.icon }}</span>
+                <span>{{ feature.name }}</span>
+              </div>
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      <!-- 主内容区域 -->
+      <div class="flex-1 flex flex-col  overflow-x-auto" >
+        <!-- 头部 -->
+        <div class="h-14 flex items-center justify-between px-4 border-b border-white/10">
+          <div>
+            <h3 class="text-lg font-semibold text-white">{{ getCurrentFeature()?.name }}</h3>
+            <p class="text-xs text-gray-400">{{ getCurrentFeature()?.description }}</p>
+          </div>
+          <button 
+            class="p-2 rounded-lg hover:bg-white/10 transition-colors"  style="color: red;"
+            @click="closeSidebar"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- 内容区域 -->
+        <div class="flex-1  p-4 overflow-y-auto ">
+          <component :is="currentView" />
+        </div>
+      </div>
+    </aside>
   </div>
 </template>
 
 <script lang="ts" setup name="TopTabs">
-import { ref } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import MessageBroadcastView from './views/MessageBroadcastView.vue'
+import ExportContactsView from './views/ExportContactsView.vue'
+import NumberVerificationView from './views/NumberVerificationView.vue'
+import TranslationView from './views/TranslationView.vue'
+import QuickReplyView from './views/QuickReplyView.vue'
+import MessageBackupView from './views/MessageBackupView.vue'
+import AutoReplyView from './views/AutoReplyView.vue'
+import LanguageAnalysisView from './views/LanguageAnalysisView.vue'
+import CustomerTagsView from './views/CustomerTagsView.vue'
+import ProfileView from './views/ProfileView.vue'
 
 const emit = defineEmits<{
   (e: 'select', key: TabKey): void
 }>()
 
 const tabs: Array<{ key: TabKey; label: string }> = [
-  { key: 'overview', label: '总览' },
-  { key: 'contacts', label: '联系人' },
-  { key: 'automation', label: '自动化' },
+  // { key: 'overview', label: '总览' },
+  // { key: 'contacts', label: '联系人' },
+  // { key: 'automation', label: '自动化' },
   { key: 'settings', label: '设置' },
 ]
+
+const phoneNumber = ref('')
+
+// 功能列表
+const features = [
+{
+    key: 'profile',
+    name: '我的档案',
+    icon: '🐪',
+    description: '登录信息',
+    component: ProfileView,
+  },
+  {
+    key: 'auto-reply',
+    name: '自动回复',
+    icon: '🤖',
+    description: '设置自动回复规则',
+    component: AutoReplyView
+  },
+  {
+    key: 'translation',
+    name: '翻译支持',
+    icon: '🌐',
+    description: '多语言翻译功能',
+    component: TranslationView
+  },
+  {
+    key: 'message-broadcast',
+    name: '消息群发',
+    icon: '📢',
+    description: '批量发送消息给多个联系人',
+    component: MessageBroadcastView
+  },
+  {
+    key: 'export-contacts',
+    name: '导出联系人',
+    icon: '📤',
+    description: '导出联系人列表到文件',
+    component: ExportContactsView
+  },
+  {
+    key: 'number-verification',
+    name: '号码验证',
+    icon: '✅',
+    description: '验证手机号码的有效性',
+    component: NumberVerificationView
+  },
+
+  {
+    key: 'quick-reply',
+    name: '快速回复',
+    icon: '⚡',
+    description: '快速回复',
+    component: QuickReplyView
+  },
+  {
+    key: 'message-backup',
+    name: '消息备份',
+    icon: '💾',
+    description: '备份和恢复消息记录',
+    component: MessageBackupView
+  },
+  {
+    key: 'language-analysis',
+    name: '用语分析',
+    icon: '📊',
+    description: '分析聊天用语和情感',
+    component: LanguageAnalysisView
+  },
+  {
+    key: 'customer-tags',
+    name: '客户标签',
+    icon: '🏷️',
+    description: '管理客户标签和分类',
+    component: CustomerTagsView
+  }
+]
+
 const activeIndex = ref(0)
+const sidebarOpened = ref(false)
+const activeTab = ref<TabKey>('overview')
+const activeFeature = ref('message-broadcast')
+
+// 根据 activeFeature 计算当前组件
+const currentView = computed(() => {
+  const feature = features.find(f => f.key === activeFeature.value)
+  return feature?.component || MessageBroadcastView
+})
 
 function selectTab(key: TabKey, idx: number) {
   activeIndex.value = idx
-  if (key === 'overview') {
-    chrome.runtime.sendMessage({ type: 'open-sidepanel' })
-  }
+  activeTab.value = key
+  
+  // 打开侧边栏
+  openSidebar()
+  
   emit('select', key)
 }
+
+function selectFeature(featureKey: string) {
+  activeFeature.value = featureKey
+}
+
+function getCurrentFeature() {
+  return features.find(f => f.key === activeFeature.value)
+}
+
+function openSidebar() {
+  sidebarOpened.value = true
+}
+
+function closeSidebar() {
+  sidebarOpened.value = false
+}
+
+// 键盘事件处理
+function handleKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && sidebarOpened.value) {
+    closeSidebar()
+  }
+}
+
+const  login = ()=>{
+  console.log("login");
+  
+
+}
+
+// 生命周期钩子
+onMounted(() => {
+  document.addEventListener('keydown', handleKeydown)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('keydown', handleKeydown)
+})
+
+// 暴露方法给父组件使用
+defineExpose({ openSidebar, closeSidebar })
+
 export type TabKey = 'overview' | 'contacts' | 'automation' | 'settings'
 </script>
 
 <style scoped></style>
+

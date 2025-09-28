@@ -10,6 +10,7 @@
 import { ref } from 'vue'
 import TopTabs from './TopTabs.vue'
 
+
 const activeTab = ref<'overview' | 'contacts' | 'automation' | 'settings'>('overview')
 
 function onSelect(key: 'overview' | 'contacts' | 'automation' | 'settings') {

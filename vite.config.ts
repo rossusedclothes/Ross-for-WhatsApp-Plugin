@@ -2,8 +2,6 @@ import { defineConfig } from 'vite'
 import { crx } from '@crxjs/vite-plugin'
 import vue from '@vitejs/plugin-vue'
 import manifest from './src/manifest'
-import tailwindcss from '@tailwindcss/vite'
-
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   const production = mode === 'production'
@@ -19,7 +17,7 @@ export default defineConfig(({ mode }) => {
         },
       },
     },
-    plugins: [crx({ manifest }), vue(), tailwindcss],
+    plugins: [crx({ manifest }), vue(), ],
     legacy: {
       skipWebSocketTokenCheck: true,
     },

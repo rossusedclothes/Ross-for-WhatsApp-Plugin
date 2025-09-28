@@ -1,13 +1,6 @@
 console.log('background is running')
 const GOOGLE_ORIGIN = 'whatsapp.com'
 
-// 在后台脚本中监听来自 popup.js 的消息
-chrome.runtime.onMessage.addListener((msg, sender: any) => {
-  console.log('msg:', msg, 'sender', sender)
-  if (msg && msg.type === 'open-sidepanel') {
-    chrome.sidePanel.open({ windowId: sender.tab.windowId })
-  }
-})
 
 // chrome.runtime.onInstalled.addListener(() => {
 //   chrome.contextMenus.create({
@@ -48,3 +41,5 @@ chrome.runtime.onMessage.addListener((msg, sender: any) => {
 //     });
 //   }
 // });
+
+

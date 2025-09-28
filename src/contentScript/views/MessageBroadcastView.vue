@@ -1,0 +1,86 @@
+<template>
+  <div class="space-y-6">
+    <div class="bg-white/5 rounded-lg p-6">
+      <h3 class="text-lg font-semibold text-white mb-4">消息群发设置</h3>
+      
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">消息内容</label>
+          <textarea
+            v-model="messageContent"
+            class="w-full h-24 px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            placeholder="输入要群发的消息内容..."
+          ></textarea>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">发送间隔（秒）</label>
+          <input
+            v-model="sendInterval"
+            type="number"
+            min="1"
+            max="60"
+            class="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            placeholder="1"
+          />
+        </div>
+        
+        <div class="flex items-center space-x-4">
+          <button
+            @click="startBroadcast"
+            :disabled="!messageContent.trim()"
+            class="px-4 py-2 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            开始群发
+          </button>
+          <button
+            @click="stopBroadcast"
+            class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
+          >
+            停止群发
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="bg-white/5 rounded-lg p-6">
+      <h4 class="text-md font-semibold text-white mb-4">群发状态</h4>
+      <div class="space-y-2">
+        <div class="flex justify-between text-sm">
+          <span class="text-gray-400">已发送:</span>
+          <span class="text-white">{{ sentCount }}</span>
+        </div>
+        <div class="flex justify-between text-sm">
+          <span class="text-gray-400">成功:</span>
+          <span class="text-green-400">{{ successCount }}</span>
+        </div>
+        <div class="flex justify-between text-sm">
+          <span class="text-gray-400">失败:</span>
+          <span class="text-red-400">{{ failedCount }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script lang="ts" setup>
+import { ref } from 'vue'
+
+const messageContent = ref('')
+const sendInterval = ref(2)
+const sentCount = ref(0)
+const successCount = ref(0)
+const failedCount = ref(0)
+
+function startBroadcast() {
+  console.log('开始群发消息:', messageContent.value)
+  // 这里实现群发逻辑
+}
+
+function stopBroadcast() {
+  console.log('停止群发')
+  // 这里实现停止群发逻辑
+}
+</script>
+
+<style scoped></style>
