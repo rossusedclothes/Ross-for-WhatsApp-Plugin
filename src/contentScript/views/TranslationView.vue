@@ -2,7 +2,7 @@
   <div class="space-y-6">
     <div class="bg-white/5 rounded-lg p-6">
       <h3 class="text-lg font-semibold text-white mb-4">翻译设置</h3>
-      
+
       <div class="space-y-4">
         <div class="grid grid-cols-2 gap-4">
           <div>
@@ -20,7 +20,7 @@
               <option value="fr">法语</option>
             </select>
           </div>
-          
+
           <div>
             <label class="block text-sm font-medium text-gray-300 mb-2">目标语言</label>
             <select
@@ -36,7 +36,7 @@
             </select>
           </div>
         </div>
-        
+
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-2">要翻译的文本</label>
           <textarea
@@ -45,7 +45,7 @@
             placeholder="输入要翻译的文本..."
           ></textarea>
         </div>
-        
+
         <button
           @click="translateText"
           :disabled="!textToTranslate.trim()"
@@ -55,23 +55,23 @@
         </button>
       </div>
     </div>
-    
+
     <div v-if="translationResult" class="bg-white/5 rounded-lg p-6">
       <h4 class="text-md font-semibold text-white mb-4">翻译结果</h4>
       <div class="bg-white/10 rounded-lg p-4">
         <p class="text-white">{{ translationResult }}</p>
       </div>
     </div>
-    
+
     <div class="bg-white/5 rounded-lg p-6">
       <h4 class="text-md font-semibold text-white mb-4">翻译设置</h4>
       <div class="space-y-3">
         <label class="flex items-center space-x-2">
-          <input type="checkbox" v-model="autoTranslate" class="rounded">
+          <input type="checkbox" v-model="autoTranslate" class="rounded" />
           <span class="text-sm text-gray-300">自动翻译接收的消息</span>
         </label>
         <label class="flex items-center space-x-2">
-          <input type="checkbox" v-model="showOriginal" class="rounded">
+          <input type="checkbox" v-model="showOriginal" class="rounded" />
           <span class="text-sm text-gray-300">显示原文</span>
         </label>
       </div>
@@ -81,6 +81,7 @@
 
 <script lang="ts" setup>
 import { ref } from 'vue'
+import { mymemoryTranslate } from '../translate'
 
 const sourceLanguage = ref('auto')
 const targetLanguage = ref('en')
@@ -89,11 +90,19 @@ const translationResult = ref('')
 const autoTranslate = ref(false)
 const showOriginal = ref(true)
 
-function translateText() {
-  console.log('翻译文本:', textToTranslate.value, '从', sourceLanguage.value, '到', targetLanguage.value)
+async function translateText() {
+  console.log(
+    '翻译文本:',
+    textToTranslate.value,
+    '从',
+    sourceLanguage.value,
+    '到',
+    targetLanguage.value,
+  )
   // 这里实现翻译逻辑
   // 模拟翻译结果
-  translationResult.value = 'This is a translated text example.'
+  const param = `${sourceLanguage.value}|${targetLanguage.value}`
+  translationResult.value = await mymemoryTranslate(textToTranslate.value, param)
 }
 </script>
 

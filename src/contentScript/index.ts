@@ -1,7 +1,9 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 import './index.css'
-import { H } from 'vite/dist/node/types.d-aGj9QkWt'
+import { wbs } from './utils/WhatsBotStatus'
+import { setPhoneFilter } from './api/wa'
+
 console.info('contentScript is running')
 
 // 等待WhatsApp主界面加载完成
@@ -78,7 +80,7 @@ function onReady(callback: () => void): void {
     .then(() => {
       if (document.readyState === 'complete' || document.readyState === 'interactive') {
         callback()
-        observeChatList();
+        observeChatList()
         return
       }
       document.addEventListener('DOMContentLoaded', callback, { once: true })
@@ -91,53 +93,145 @@ function onReady(callback: () => void): void {
 onReady(initialize)
 function observeChatList() {
   /**
-  const chatList = document.querySelector("div[aria-label='聊天列表']") 
-   */
-
   const chatList = document.querySelector("div[aria-label='聊天列表']")
-
+   */
+  const chatList = document.querySelector("div[aria-label='聊天列表']")
   if (chatList) {
     const chatListNodes = chatList.childNodes
     if (chatListNodes.length >= 1) {
       chatListNodes.forEach((node) => {
         if (node instanceof Element) {
-          const tillterDiv = node.querySelector('div._ak8l._ap1_')
-          if (tillterDiv?.querySelector("#tags")) return;
+          const tillterDiv = node.querySelector('div._ak8l._ap1_') as HTMLElement
+          if (tillterDiv?.querySelector('#tags')) {
+            var texts = tillterDiv.innerText.split('\n') as string[]
+            if (texts && texts.length >= 2) {
+              const phone = texts[1]
+              const toggerBotBtn = tillterDiv.querySelector('.togger-bot-btn') as HTMLElement
+              // 如果手机号包含在列表里面
+              if (wbs.phoneFilter.includes(phone)) {
+                toggerBotBtn.style.backgroundColor = '#3cd2cd'
+                toggerBotBtn.innerText = 'Open 🤖'
+              } else {
+                toggerBotBtn.style.backgroundColor = 'darkred'
+                toggerBotBtn.innerText = 'close 🤖'
+              }
+            }
+            // console.log('tillterDiv:',tillterDiv.innerText.split("\n")[1])
+            return
+          }
           if (tillterDiv) {
             const div = document.createElement('div')
             div.innerHTML = `
-            <div id="tags" class="flex flex-wrap gap-1 text-center h-5">
-              <button class="open-btn">open 🤖</button>
-              <button class="close-btn">close 🤖</button>
+            <div id="tags" class="flex flex-wrap gap-1 text-center h-5 justify-end">
+              <button class="togger-bot-btn crx-tab-button h-[20px] px-2.5 rounded-md border border-white/10 bg-white/10 text-xs transition-all duration-150 hover:bg-white/20"
+               style="background: darkred">close 🤖</button>
             </div>
             `
-            if (tillterDiv.hasChildNodes()){
+            if (tillterDiv.hasChildNodes()) {
               tillterDiv.insertBefore(div, tillterDiv.firstChild)
             }
           }
-
         }
-
       })
     }
   }
 
-  const headerList: HTMLElement | null = document.querySelector('header.x1n2onr6.x9f619.x78zum5.x6s0dn4.xh8yej3.x7j6532.x1j6awrg.x1te75w5.x1iygr5g.x4eaejv.xcock1l.xl9llhp.x1qj619r.x1r9ni5o.xvkby78.x42zw1d.x889kno.x1a8lsjc.xf7dkkf.xv54qhq.x1s928wv.x1h1zc6f.x150wa6m.xstzfhl.x11iowje');
+  const headerList: HTMLElement | null = document.querySelector(
+    'div.x78zum5xdt5ytf.x1iyjqo2.xl56j7k.xeuugli.xtnn1bt.x9v5kkp.xmw7ebm.xrdum7p',
+  )
   if (headerList) {
-    console.log("聊天头：", headerList?.innerText);
+    console.log('聊天头：', headerList?.innerText)
     // headerList.insertAdjacentHTML('beforeend', '<div class="x1n2onr6 x9f619 x78zum5 x6s0dn4 xh8yej3 x7j6532 x1j6awrg x1te75w5 x1iygr5g x4eaejv xcock1l xl9llhp x1qj619r x1r9ni5o xvkby78 x42zw1d x889kno x1a8lsjc xf7d)kf xv54qhq x1s928wv x1h1zc6f x150wa6m xstzfhl x11iowje">自定义dom</div>');
   }
-  setTimeout(observeChatList, 1000);
+  setTimeout(observeChatList, 3000)
 }
 
-document.addEventListener("click", (event:Event) => {
-  const target = event.target as HTMLElement;
-  if (target.matches("#tags .open-btn")) {
-    console.log("open 🤖 被点击", target.closest("div[role=row]"))
-  }
-  if (target.matches("#tags .close-btn")) {
-    console.log("close 🤖 被点击", target.closest("div[role=row]"))
+const updateChatListButtons = () => {
+  const chatList = document.querySelector("div[aria-label='聊天列表']")
+  if (!chatList) return
+
+  const chatListNodes = Array.from(chatList.childNodes)
+
+  chatListNodes.forEach((node) => {
+    if (!(node instanceof Element)) return
+
+    const tillterDiv = node.querySelector('div._ak8l._ap1_') as HTMLElement
+    if (!tillterDiv) return
+
+    // 检查是否已存在按钮
+    const existingTags = tillterDiv.querySelector('#tags')
+    const texts = tillterDiv.innerText.split('\n')
+
+    if (existingTags) {
+      // 更新现有按钮状态
+      if (texts.length >= 2) {
+        const phone = texts[1].trim()
+        const toggleBtn = existingTags.querySelector('.togger-bot-btn') as HTMLElement
+
+        if (toggleBtn) {
+          const isFiltered = wbs.phoneFilter.includes(phone)
+          toggleBtn.style.backgroundColor = isFiltered ? '#3cd2cd' : 'darkred'
+          toggleBtn.textContent = isFiltered ? 'open 🤖' : 'close 🤖'
+        }
+      }
+    } else {
+      // 创建新按钮
+      const div = document.createElement('div')
+      div.innerHTML = `
+        <div id="tags" class="flex flex-wrap gap-1 text-center h-5 justify-end">
+          <button class="togger-bot-btn crx-tab-button h-[20px] px-2.5 rounded-md border border-white/10 bg-white/10 text-xs transition-all duration-150 hover:bg-white/20"
+           style="background: darkred">close 🤖</button>
+        </div>
+      `
+
+      tillterDiv.prepend(div)
+
+      // 添加点击事件
+      const toggleBtn = div.querySelector('.togger-bot-btn') as HTMLElement
+      if (toggleBtn && texts.length >= 2) {
+        toggleBtn.addEventListener('click', (e) => {
+          e.stopPropagation()
+          const phone = texts[1].trim()
+          const isFiltered = wbs.phoneFilter.includes(phone)
+
+          if (isFiltered) {
+            wbs.removeFilterPhone(phone)
+            toggleBtn.style.backgroundColor = 'darkred'
+            toggleBtn.textContent = 'close 🤖'
+          } else {
+            wbs.addFilterPhone(phone)
+            toggleBtn.style.backgroundColor = '#3cd2cd'
+            toggleBtn.textContent = 'open 🤖'
+          }
+
+          console.log(`📱 ${phone} ${isFiltered ? '移除' : '添加'}过滤`, wbs.phoneFilter)
+        })
+      }
+    }
+  })
+}
+
+document.addEventListener('click', (event: Event) => {
+  const target = event.target as HTMLElement
+  if (target.matches('#tags .togger-bot-btn  ')) {
+    // 得到父节点
+    const parent: HTMLElement | null = target.closest('div[role=row]')
+    const texts = parent?.innerText.split('\n') as string[]
+    if (texts && texts.length > 1) {
+      const phone_number = texts[1]
+      const isInFilter = wbs.phoneFilter.some((number) => number === phone_number)
+      if (isInFilter) {
+        wbs.phoneFilter = wbs.phoneFilter.filter((number) => number !== phone_number)
+        target.style.backgroundColor = 'darkred'
+        target.innerText = 'close 🤖'
+      } else {
+        wbs.addFilterPhone(phone_number)
+        target.style.backgroundColor = '#3cd2cd'
+        target.innerText = 'open 🤖'
+      }
+      console.log('当前过滤列表:', wbs.phoneFilter)
+      setPhoneFilter()
+    }
   }
 })
-
-
+// //*[@id="app"]/div[2]/div[3]/div/div[4]

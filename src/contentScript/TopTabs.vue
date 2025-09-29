@@ -6,26 +6,35 @@
       class="fixed inset-x-0 top-0 h-10 flex items-center justify-between gap-2
        px-3 text-white z-[2147483646] shadow-lg bg-gray-900 backdrop-blur-sm"
     >
-      <div class="flex items-center space-x-2 justify-center">
+      <div class="flex items-center space-x-2 justify-center text-center">
         <input v-model="phoneNumber"
           class="px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-         type="text" placeholder="input you phone auth"></input>
-         <button @click="login" class="w-full px-4 py-2 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 transition-colors"
-         >登录</button>
+         type="text" placeholder="Enter your phone number:+86 1213123123"></input>
+         <button @click="login" class="w-full h-[26px] text-center px-4 py-2 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 transition-colors"
+         >投流接待</button>
       </div>
-      <button
-        v-for="(tab, idx) in tabs"
-        :key="tab.key"
-        class="crx-tab-button h-[26px] px-2.5 rounded-md
-         border border-white/10 bg-white/10 
-         text-xs transition-all duration-150 hover:bg-white/20"
-        :class="{ 'bg-emerald-500 border-emerald-500': idx === activeIndex }"
-        @click="selectTab(tab.key, idx)"
-      >
-        {{ tab.label }}
-      </button>
-    </div>
+      <div class="flex gap-2 flex-row items-center justify-center">
 
+        <button v-if="botReplyStatus==='close' " @click="switchRobotReply" class="crx-tab-button h-[26px] px-2.5 rounded-md
+           border border-white/10 bg-white/10
+           text-xs transition-all duration-150 hover:bg-white/20" style="background-color: darkred" >Close🤖</button>
+        <button v-if="botReplyStatus==='open' " @click="switchRobotReply" class="crx-tab-button h-[26px] px-2.5 rounded-md
+           border border-white/10 bg-white/10
+           text-xs transition-all duration-150 hover:bg-white/20" style="background-color: #3b82f6" >Open 🤖</button>
+        <button
+          v-for="(tab, idx) in tabs"
+          :key="tab.key"
+          class="crx-tab-button h-[26px] px-2.5 rounded-md
+           border border-white/10 bg-white/10
+           text-xs transition-all duration-150 hover:bg-white/20"
+          :class="{ 'bg-emerald-500 border-emerald-500': idx === activeIndex }"
+          @click="selectTab(tab.key, idx)"
+        >
+          {{ tab.label }}
+
+        </button>
+      </div>
+    </div>
     <!-- <div
       v-if="sidebarOpened"
       class="fixed inset-0 transition-opacity duration-300"
@@ -97,7 +106,7 @@
 </template>
 
 <script lang="ts" setup name="TopTabs">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import MessageBroadcastView from './views/MessageBroadcastView.vue'
 import ExportContactsView from './views/ExportContactsView.vue'
 import NumberVerificationView from './views/NumberVerificationView.vue'
@@ -108,6 +117,8 @@ import AutoReplyView from './views/AutoReplyView.vue'
 import LanguageAnalysisView from './views/LanguageAnalysisView.vue'
 import CustomerTagsView from './views/CustomerTagsView.vue'
 import ProfileView from './views/ProfileView.vue'
+import { switchAIReply } from './api/wa'
+import { wbs } from './utils/WhatsBotStatus'
 
 const emit = defineEmits<{
   (e: 'select', key: TabKey): void
@@ -201,6 +212,8 @@ const activeIndex = ref(0)
 const sidebarOpened = ref(false)
 const activeTab = ref<TabKey>('overview')
 const activeFeature = ref('message-broadcast')
+const botReplyStatus=ref("close")
+
 
 // 根据 activeFeature 计算当前组件
 const currentView = computed(() => {
@@ -216,6 +229,16 @@ function selectTab(key: TabKey, idx: number) {
   openSidebar()
   
   emit('select', key)
+}
+
+function  switchRobotReply(){
+  if (!wbs.isLogin) {
+    alert('请先登录 WhatsApp,打开->设置->个人档案->扫描登录')
+    return
+  }
+   switchAIReply()
+   botReplyStatus.value = wbs.botReply
+
 }
 
 function selectFeature(featureKey: string) {
@@ -262,5 +285,8 @@ defineExpose({ openSidebar, closeSidebar })
 export type TabKey = 'overview' | 'contacts' | 'automation' | 'settings'
 </script>
 
-<style scoped></style>
+<style scoped>
+
+
+</style>
 

@@ -36,7 +36,7 @@
     <div v-else class="profile-section">
       <div class="profile-header">
         <div class="profile-avatar">
-          <img :src="userInfo.avatar || defaultAvatar" :alt="userInfo.name" class="avatar-img">
+          <img :src="userInfo.avatar || defaultAvatar" :alt="userInfo.name" class="avatar-img" />
         </div>
         <div class="profile-info">
           <h3 class="profile-name">{{ userInfo.name || 'WhatsApp 用户' }}</h3>
@@ -54,7 +54,9 @@
         </div>
         <div class="detail-item">
           <span class="detail-label">状态信息</span>
-          <span class="detail-value">{{ userInfo.status || 'Hey there! I am using WhatsApp.' }}</span>
+          <span class="detail-value">{{
+            userInfo.status || 'Hey there! I am using WhatsApp.'
+          }}</span>
         </div>
         <div class="detail-item">
           <span class="detail-label">最后上线</span>
@@ -76,36 +78,36 @@
   </div>
 </template>
 
-
 <script lang="ts" setup>
-import { ref, onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import QRCode from 'qrcode'
-import { getQrCode } from '../api/wa'
-
-
+import { getQrCode, setPhoneFilter } from '../api/wa'
+import { wbs } from '../utils/WhatsBotStatus'
 
 async function fetchQrCode() {
   const response: any = await getQrCode()
-  console.log(response)
-  if (response?.status === "ok") {
-    if (!response.data?.data?.isLogin) {
+  if (response?.status === 'ok') {
+    if (!response.data?.isLogin) {
       QRCode.toCanvas(
         document.getElementById('canvas'),
         response.message,
         { toSJISFunc: QRCode.toSJIS },
         function (error: unknown) {
-          if (error) console.error(error)
-          console.log('success!')
-        }
+          if (error) {
+            console.error(error)
+          } else {
+            wbs.setLogin(false)
+            console.log('success!')
+          }
+        },
       )
     } else {
-      isLoggedIn.value = true
-      console.log("已登录")
+      wbs.setLogin(true)
+      await setPhoneFilter()
     }
   }
+  isLoggedIn.value = wbs.isLogin
 }
-
-
 
 // 响应式数据
 const isLoggedIn = ref(false)
@@ -114,24 +116,12 @@ const userInfo = ref({
   phone: '',
   status: '',
   avatar: '',
-  lastSeen: ''
+  lastSeen: '',
 })
 
 // 默认头像
-const defaultAvatar = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiM0QkY1NjQiLz4KPHN2ZyB4PSI4IiB5PSI4IiB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSI+CjxwYXRoIGQ9Ik0xMiAxMkMxNC4yMDkxIDEyIDE2IDEwLjIwOTEgMTYgOEMxNiA1Ljc5MDg2IDE0LjIwOTEgNCAxMiA0QzkuNzkwODYgNCA4IDUuNzkwODYgOCA4QzggMTAuMjA5MSA5Ljc5MDg2IDEyIDEyIDEyWiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTEyIDE0QzguNjg2MjkgMTQgNiAxNi42ODYzIDYgMjBIMThDMTggMTYuNjg2MyAxNS4zMTM3IDE0IDEyIDE0WiIgZmlsbD0id2hpdGUiLz4KPC9zdmc+Cjwvc3ZnPgo='
-
-// 检查登录状态
-const checkLoginStatus = () => {
-  // 这里应该检查实际的登录状态
-  // 暂时使用模拟数据
-  const savedLoginState = localStorage.getItem('whatsapp-login-status')
-  if (savedLoginState === 'true') {
-    isLoggedIn.value = true
-    loadUserInfo()
-  } else {
-    isLoggedIn.value = false
-  }
-}
+const defaultAvatar =
+  'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiM0QkY1NjQiLz4KPHN2ZyB4PSI4IiB5PSI4IiB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSI+CjxwYXRoIGQ9Ik0xMiAxMkMxNC4yMDkxIDEyIDE2IDEwLjIwOTEgMTYgOEMxNiA1Ljc5MDg2IDE0LjIwOTEgNCAxMiA0QzkuNzkwODYgNCA4IDUuNzkwODYgOCA4QzggMTAuMjA5MSA5Ljc5MDg2IDEyIDEyIDEyWiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTEyIDE0QzguNjg2MjkgMTQgNiAxNi42ODYzIDYgMjBIMThDMTggMTYuNjg2MyAxNS4zMTM3IDE0IDEyIDE0WiIgZmlsbD0id2hpdGUiLz4KPC9zdmc+Cjwvc3ZnPgo='
 
 // 加载用户信息
 const loadUserInfo = () => {
@@ -142,7 +132,7 @@ const loadUserInfo = () => {
     phone: '+86 138 0013 8000',
     status: '忙碌中，请稍后联系',
     avatar: '',
-    lastSeen: '2分钟前'
+    lastSeen: '2分钟前',
   }
 }
 
@@ -161,7 +151,7 @@ const logout = () => {
     phone: '',
     status: '',
     avatar: '',
-    lastSeen: ''
+    lastSeen: '',
   }
 }
 
@@ -175,7 +165,6 @@ onMounted(() => {
   }, 13000)
   // 卸载时清理
   window.addEventListener('beforeunload', () => clearInterval(intervalId), { once: true })
-  checkLoginStatus()
 })
 </script>
 
@@ -247,7 +236,7 @@ onMounted(() => {
 .tip-icon {
   width: 24px;
   height: 24px;
-  background: #4BF564;
+  background: #4bf564;
   color: white;
   border-radius: 50%;
   display: flex;
@@ -261,7 +250,7 @@ onMounted(() => {
 
 .tip-text {
   font-size: 14px;
-  color: #E9EDEF;
+  color: #e9edef;
 }
 
 /* 个人信息区域样式 */
@@ -289,7 +278,7 @@ onMounted(() => {
   height: 60px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid #4BF564;
+  border: 2px solid #4bf564;
 }
 
 .profile-info {
@@ -307,7 +296,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   font-size: 14px;
-  color: #8696A0;
+  color: #8696a0;
 }
 
 .status-dot {
@@ -318,7 +307,7 @@ onMounted(() => {
 }
 
 .status-dot.online {
-  background: #4BF564;
+  background: #4bf564;
 }
 
 .profile-details {
@@ -339,13 +328,13 @@ onMounted(() => {
 
 .detail-label {
   font-size: 14px;
-  color: #8696A0;
+  color: #8696a0;
   font-weight: 500;
 }
 
 .detail-value {
   font-size: 14px;
-  color: #E9EDEF;
+  color: #e9edef;
   text-align: right;
   max-width: 200px;
   word-break: break-all;
@@ -371,18 +360,18 @@ onMounted(() => {
 }
 
 .action-btn.primary {
-  background: #4BF564;
-  color: #111B21;
+  background: #4bf564;
+  color: #111b21;
 }
 
 .action-btn.primary:hover {
-  background: #3DD55A;
+  background: #3dd55a;
   transform: translateY(-1px);
 }
 
 .action-btn.secondary {
   background: rgba(255, 255, 255, 0.1);
-  color: #E9EDEF;
+  color: #e9edef;
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
 

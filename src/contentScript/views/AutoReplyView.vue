@@ -18,7 +18,7 @@
           </div>
         </div>
         
-        <div v-if="autoReplyEnabled === 'true'">
+<!--        <div v-if="autoReplyEnabled === 'true'">
           <label class="block text-sm font-medium text-gray-300 mb-2">回复消息</label>
           <textarea
             v-model="replyMessage"
@@ -66,7 +66,7 @@
           class="w-full px-4 py-2 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 transition-colors"
         >
           保存设置
-        </button>
+        </button>-->
       </div>
     </div>
     
