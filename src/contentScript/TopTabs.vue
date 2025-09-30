@@ -25,7 +25,7 @@
       </div>
       <div class="flex gap-2 flex-row items-center justify-center">
 
-        <button v-if="botReplyStatus==='open' " @click="switchRobotReply" class="crx-tab-button h-[26px] px-2.5 rounded-md
+        <button v-if="botReplyStatus!=='open' " @click="switchRobotReply" class="crx-tab-button h-[26px] px-2.5 rounded-md
            border border-white/10 bg-white/10
            text-xs transition-all duration-150 hover:bg-white/20" style="background-color: #3b82f6" >Open🤖</button>
         <button v-else @click="switchRobotReply" class="crx-tab-button h-[26px] px-2.5 rounded-md
