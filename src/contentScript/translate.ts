@@ -1,8 +1,74 @@
 // 简单缓存，避免重复翻译相同文本
-const translationCache = new Map<string, string>()
+import { wbs } from './utils/WhatsBotStatus'
 
-export const translate = async (): Promise<void> => {
-  const messageInList = document.querySelectorAll('div.message-in ')
+const translationCache = new Map<string, string>()
+let messageObserver: MutationObserver | null = null
+export async function observeMessageOut() {
+  // disconnect previous observer
+  if (messageObserver) {
+    messageObserver.disconnect()
+    console.log('断开之前的消息监听')
+  } else {
+    messageObserver = new MutationObserver(handleNewMessageOut)
+  }
+
+  // select listens target
+  const targetNode = document.querySelector(
+    '#main > div.x1n2onr6.x1vjfegm.x1cqoux5.x14yy4lh > div > div.x10l6tqk.x13vifvy.x1o0tod.xupqr0c.x9f619.x78zum5.xdt5ytf.xh8yej3.x5yr21d.x6ikm8r.x1rife3k.xjbqb8w.x1ewm37j > div.x3psx0u.xwib8y2.x1c1uobl.xrmvbpv.xh8yej3.xquzyny.xvc5jky.x11t971q',
+  ) as HTMLElement
+  var observerOptions = {
+    childList: true,
+    attributes: false,
+    subtree: true,
+  }
+  if (!targetNode) {
+    return
+  }
+  // start new observe target
+  messageObserver.observe(targetNode, observerOptions)
+}
+
+function handleNewMessageOut(mutationList: MutationRecord[]) {
+  mutationList.forEach((mutation) => {
+    switch (mutation.type) {
+      case 'childList':
+        console.log('A child node has been added or removed.')
+        mutation.addedNodes.forEach((node) => {
+          if (node.nodeType === Node.ELEMENT_NODE) {
+            if (node.nodeType === Node.ELEMENT_NODE) {
+              if (node instanceof Element) {
+                if (wbs.translation.autoTranslateOut) {
+                  const messageOuts = node.querySelectorAll('.message-out')
+                  if (messageOuts.length > 0) {
+                    messageOuts.forEach((element: Element) => {
+                      console.log('在新增节点中发现 .message-out:', element)
+                    })
+                    translate(messageOuts)
+                  }
+                }
+                if (wbs.translation.autoTranslateIn) {
+                  const messageOuts = node.querySelectorAll('.message-in')
+                  if (messageOuts.length > 0) {
+                    messageOuts.forEach((element: Element) => {
+                      console.log('在新增节点中发现 .message-out:', element)
+                    })
+                    translate(messageOuts)
+                  }
+                }
+              }
+            }
+          }
+        })
+        break
+      case 'attributes':
+        console.log('The ' + mutation.attributeName + ' attribute was modified.')
+        break
+    }
+  })
+}
+
+export const translate = async (messageInList: NodeListOf<Element>): Promise<void> => {
+  // const messageInList = document.querySelectorAll('div.message-in')
   for (let i = messageInList.length - 1; i >= 0; i--) {
     const msgEl = messageInList[i] as HTMLElement
     const spanList = msgEl.querySelectorAll('span._ao3e.selectable-text.copyable-text span')
@@ -83,7 +149,40 @@ export const translate = async (): Promise<void> => {
 
 // 翻译调用封装（保持你原来的实现）
 const translateLanguage = async (text: string): Promise<string> => {
-  return await Glm4FlashTranslate(text, 'en|zh-CN')
+  if (wbs.translation) {
+    const param = `${wbs.translation.sourceLanguage}|${wbs.translation.targetLanguage}`
+    switch (wbs.translation.translateMethod) {
+      case 'GLM-4 Flash':
+        return await glm4FlashTranslate(text, param)
+      case 'DeepSeek-V3.1-Terminus':
+        return await deepseekV3Translate(text, param)
+      case 'Google Translate':
+        return await googleTranslate(text, param)
+      case 'mymemory':
+        return await mymemoryTranslate(text)
+      default:
+        return await glm4FlashTranslate(text, param)
+    }
+  } else {
+    return await glm4FlashTranslate(text, 'en|zh-CN')
+  }
+}
+
+export const googleTranslate = async (text: string, param: string): Promise<string> => {
+  const [sl, tl] = param.split('|')
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=${sl}&tl=${tl}&q=${encodeURIComponent(
+    text,
+  )}`
+
+  try {
+    const res = await fetch(url)
+    const data = await res.json()
+    const result = data[0].map((item: any[]) => item[0]).join('')
+    return result
+  } catch (err) {
+    console.error('翻译出错：', err)
+    throw err
+  }
 }
 
 // mymemory API（与你原实现一致）
@@ -102,7 +201,7 @@ export const mymemoryTranslate = async (
   }
 }
 
-export const Glm4FlashTranslate = async (
+export const glm4FlashTranslate = async (
   text: string,
   param: string = 'en|en-CN',
 ): Promise<string> => {
@@ -119,8 +218,14 @@ export const Glm4FlashTranslate = async (
         {
           role: 'system',
           content: `
-        你是翻译外贸助手请根据我给你的格式翻译成对应的语言,直接返回翻译的内容无法其他多余的意思
-        示例：en|zh-CH,英文成中文`,
+          你是翻译外贸助手。
+请严格按照我提供的格式进行翻译：\`源语言|目标语言, 待翻译文本\`
+直接返回翻译结果，不要包含任何多余解释或附加内容。
+示例：输入 \`en|zh-CN, This is a book.\`
+输出 \`这是一本书。\`
+
+
+          `,
         },
         {
           role: 'user',
@@ -138,3 +243,40 @@ export const Glm4FlashTranslate = async (
     return ''
   }
 }
+
+export const deepseekV3Translate = async (param: string, text: string) => {
+  const token = 'sk-zensghrdirwtpeqqulmcgecccpcfepvklzjbwcmrbniclnds' // 替换成你的实际 token
+  const response = await fetch('https://api.siliconflow.cn/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model: 'deepseek-ai/DeepSeek-V3.1-Terminus',
+      messages: [
+        {
+          role: 'system',
+          content: `
+                    你是翻译外贸助手。
+请严格按照我提供的格式进行翻译：\`源语言|目标语言, 待翻译文本\`
+直接返回翻译结果，不要包含任何多余解释或附加内容。
+示例：输入 \`en|zh-CN, This is a book.\`
+输出 \`这是一本书。\`
+          `,
+        },
+        {
+          role: 'user',
+          content: `${param},${text}`,
+        },
+      ],
+    }),
+  })
+
+  const data = await response.json()
+  // 提取返回内容
+  const messageContent = data.choices?.[0]?.message?.content
+  return messageContent
+}
+
+export const siliconflowTranslate = async (param: string, text: string) => {}

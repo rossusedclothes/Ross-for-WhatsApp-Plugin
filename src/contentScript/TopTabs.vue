@@ -7,20 +7,31 @@
        px-3 text-white z-[2147483646] shadow-lg bg-gray-900 backdrop-blur-sm"
     >
       <div class="flex items-center space-x-2 justify-center text-center">
-        <input v-model="phoneNumber"
+        <input v-model="authorization"
           class="px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-         type="text" placeholder="Enter your phone number:+86 1213123123"></input>
-         <button @click="login" class="w-full h-[26px] text-center px-4 py-2 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 transition-colors"
+         type="tel" placeholder="phone +86 121 1234 1234"></input>
+        <input style="width: 6rem" class="w-11 px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500" type="text"
+          v-model="salesAgent" placeholder="you name"></input>
+         <button v-if="!advertisementStatus" @click="setAdvertisement" style="background-color: darkred"
+                 class="crx-tab-button h-[26px] px-2.5 rounded-md
+           border border-white/10 text-xs transition-all duration-150 hover:bg-white/20"
          >投流接待</button>
+        <button v-else @click="setAdvertisement"
+                 class="crx-tab-button h-[26px] px-2.5 rounded-md
+           border border-white/10 bg-blue-500/50
+           text-xs transition-all duration-150 hover:bg-white/20"
+         >停止投流</button>
+
       </div>
       <div class="flex gap-2 flex-row items-center justify-center">
 
-        <button v-if="botReplyStatus==='close' " @click="switchRobotReply" class="crx-tab-button h-[26px] px-2.5 rounded-md
-           border border-white/10 bg-white/10
-           text-xs transition-all duration-150 hover:bg-white/20" style="background-color: darkred" >Close🤖</button>
         <button v-if="botReplyStatus==='open' " @click="switchRobotReply" class="crx-tab-button h-[26px] px-2.5 rounded-md
            border border-white/10 bg-white/10
-           text-xs transition-all duration-150 hover:bg-white/20" style="background-color: #3b82f6" >Open 🤖</button>
+           text-xs transition-all duration-150 hover:bg-white/20" style="background-color: #3b82f6" >Open🤖</button>
+        <button v-else @click="switchRobotReply" class="crx-tab-button h-[26px] px-2.5 rounded-md
+           border border-white/10 bg-white/10
+           text-xs transition-all duration-150 hover:bg-white/20" style="background-color: darkred" >Close 🤖</button>
+
         <button
           v-for="(tab, idx) in tabs"
           :key="tab.key"
@@ -106,18 +117,12 @@
 </template>
 
 <script lang="ts" setup name="TopTabs">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watchEffect } from 'vue'
 import MessageBroadcastView from './views/MessageBroadcastView.vue'
-import ExportContactsView from './views/ExportContactsView.vue'
-import NumberVerificationView from './views/NumberVerificationView.vue'
 import TranslationView from './views/TranslationView.vue'
 import QuickReplyView from './views/QuickReplyView.vue'
-import MessageBackupView from './views/MessageBackupView.vue'
-import AutoReplyView from './views/AutoReplyView.vue'
-import LanguageAnalysisView from './views/LanguageAnalysisView.vue'
-import CustomerTagsView from './views/CustomerTagsView.vue'
 import ProfileView from './views/ProfileView.vue'
-import { switchAIReply } from './api/wa'
+import { getAdvertisement, switchAIReply } from './api/wa'
 import { wbs } from './utils/WhatsBotStatus'
 
 const emit = defineEmits<{
@@ -130,8 +135,9 @@ const tabs: Array<{ key: TabKey; label: string }> = [
   // { key: 'automation', label: '自动化' },
   { key: 'settings', label: '设置' },
 ]
-
-const phoneNumber = ref('')
+const advertisementStatus =ref(false)
+const authorization = ref(wbs.authorization)
+const salesAgent = ref(wbs.salesAgent)
 
 // 功能列表
 const features = [
@@ -142,13 +148,13 @@ const features = [
     description: '登录信息',
     component: ProfileView,
   },
-  {
-    key: 'auto-reply',
-    name: '自动回复',
-    icon: '🤖',
-    description: '设置自动回复规则',
-    component: AutoReplyView
-  },
+  // {
+  //   key: 'auto-reply',
+  //   name: '自动回复',
+  //   icon: '🤖',
+  //   description: '设置自动回复规则',
+  //   component: AutoReplyView
+  // },
   {
     key: 'translation',
     name: '翻译支持',
@@ -163,20 +169,20 @@ const features = [
     description: '批量发送消息给多个联系人',
     component: MessageBroadcastView
   },
-  {
-    key: 'export-contacts',
-    name: '导出联系人',
-    icon: '📤',
-    description: '导出联系人列表到文件',
-    component: ExportContactsView
-  },
-  {
-    key: 'number-verification',
-    name: '号码验证',
-    icon: '✅',
-    description: '验证手机号码的有效性',
-    component: NumberVerificationView
-  },
+  // {
+  //   key: 'export-contacts',
+  //   name: '导出联系人',
+  //   icon: '📤',
+  //   description: '导出联系人列表到文件',
+  //   component: ExportContactsView
+  // },
+  // {
+  //   key: 'number-verification',
+  //   name: '号码验证',
+  //   icon: '✅',
+  //   description: '验证手机号码的有效性',
+  //   component: NumberVerificationView
+  // },
 
   {
     key: 'quick-reply',
@@ -185,34 +191,34 @@ const features = [
     description: '快速回复',
     component: QuickReplyView
   },
-  {
-    key: 'message-backup',
-    name: '消息备份',
-    icon: '💾',
-    description: '备份和恢复消息记录',
-    component: MessageBackupView
-  },
-  {
-    key: 'language-analysis',
-    name: '用语分析',
-    icon: '📊',
-    description: '分析聊天用语和情感',
-    component: LanguageAnalysisView
-  },
-  {
-    key: 'customer-tags',
-    name: '客户标签',
-    icon: '🏷️',
-    description: '管理客户标签和分类',
-    component: CustomerTagsView
-  }
+  // {
+  //   key: 'message-backup',
+  //   name: '消息备份',
+  //   icon: '💾',
+  //   description: '备份和恢复消息记录',
+  //   component: MessageBackupView
+  // },
+  // {
+  //   key: 'language-analysis',
+  //   name: '用语分析',
+  //   icon: '📊',
+  //   description: '分析聊天用语和情感',
+  //   component: LanguageAnalysisView
+  // },
+  // {
+  //   key: 'customer-tags',
+  //   name: '客户标签',
+  //   icon: '🏷️',
+  //   description: '管理客户标签和分类',
+  //   component: CustomerTagsView
+  // }
 ]
 
 const activeIndex = ref(0)
 const sidebarOpened = ref(false)
 const activeTab = ref<TabKey>('overview')
 const activeFeature = ref('message-broadcast')
-const botReplyStatus=ref("close")
+const botReplyStatus=ref(wbs.botReply ?? 'open')
 
 
 // 根据 activeFeature 计算当前组件
@@ -224,21 +230,18 @@ const currentView = computed(() => {
 function selectTab(key: TabKey, idx: number) {
   activeIndex.value = idx
   activeTab.value = key
-  
-  // 打开侧边栏
   openSidebar()
-  
   emit('select', key)
 }
 
-function  switchRobotReply(){
+async function  switchRobotReply(){
   if (!wbs.isLogin) {
     alert('请先登录 WhatsApp,打开->设置->个人档案->扫描登录')
     return
   }
-   switchAIReply()
-   botReplyStatus.value = wbs.botReply
-
+   const data = await switchAIReply()
+  botReplyStatus.value = data.message
+  wbs.botReply = data.message
 }
 
 function selectFeature(featureKey: string) {
@@ -264,11 +267,18 @@ function handleKeydown(event: KeyboardEvent) {
   }
 }
 
-const  login = ()=>{
-  console.log("login");
-  
-
+const  setAdvertisement = async ()=>{
+  wbs.authorization = authorization.value
+  wbs.salesAgent = salesAgent.value
+  await getAdvertisement().then(res=>{
+    advertisementStatus.value = res.data.advertisement
+  })
 }
+
+watchEffect(() => {
+  wbs.authorization = authorization.value
+  wbs.salesAgent = salesAgent.value
+})
 
 // 生命周期钩子
 onMounted(() => {

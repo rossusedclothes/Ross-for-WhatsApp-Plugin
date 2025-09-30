@@ -26,23 +26,16 @@ export async function getQrCode() {
   }
 }
 // /api/switch/ai_reply
-export async function switchAIReply() {
+export async function switchAIReply(): Promise<any> {
   try {
-    fetch(`${baseUrl}/api/switch/ai_reply`, {
+    const response = await fetch(`${baseUrl}/api/switch/ai_reply`, {
       method: 'GET',
       headers: {
         Accept: 'application/json',
       },
     })
-      .then((response) => {
-        return response.json()
-      })
-      .then((data) => {
-        if (data.status === 'ok') {
-          console.log(data.message)
-          wbs.setReplyMode(data.message)
-        }
-      })
+    if (!response.ok) throw new Error('request_failed')
+    return await response.json()
   } catch (error) {
     console.log(error)
   }
@@ -51,8 +44,8 @@ export async function switchAIReply() {
 // /api/filter/phone
 export async function setPhoneFilter() {
   try {
-    fetch(`${baseUrl}/api/filter/phone`, {
-      method: 'POSt',
+    const response = await fetch(`${baseUrl}/api/filter/phone`, {
+      method: 'POST',
       headers: {
         Accept: 'application/json',
       },
@@ -60,13 +53,37 @@ export async function setPhoneFilter() {
         phoneNumbers: wbs.phoneFilter.join(','),
       }),
     })
-      .then((response) => {
-        return response.json()
-      })
-      .then((data) => {
-        console.log(data)
-      })
+    if (!response.ok) {
+      alert('Failed to set phone filter\n' + response.status + '' + response.statusText)
+      throw new Error('Failed to set phone filter ' + response.status)
+    }
+    await response.json()
+    return true
   } catch (error) {
-    console.log(error)
+    alert('Setup failed: Please check if the robot is started error: \t' + error)
+    return false
+  }
+}
+
+export const getAdvertisement = async (): Promise<any> => {
+  try {
+    const response = await fetch(`${baseUrl}/api/advertisement`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        authorization: wbs.authorization,
+        salesAgent: wbs.salesAgent,
+      }),
+    })
+    if (!response.ok) {
+      alert('Failed to get advertisement\n' + response.status + '' + response.statusText)
+      throw new Error('Failed to get advertisement ' + response.status)
+    } else {
+      return await response.json()
+    }
+  } catch (err) {
+    console.log(err)
   }
 }

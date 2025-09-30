@@ -99,9 +99,7 @@ h3 {
     color: #42b983;
     cursor: pointer;
     outline: none;
-
     width: 3rem;
-    margin: 0 a;
   }
 
   > label {

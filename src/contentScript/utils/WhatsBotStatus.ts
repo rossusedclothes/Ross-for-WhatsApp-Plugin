@@ -1,30 +1,36 @@
 class WhatsBotStatus {
   isLogin = false
-  botReply = 'close'
+  botReply = 'open'
+  authorization = ''
+  salesAgent = ''
   phoneFilter = ['']
-  // 翻译来源
-  translSource= false
-  // 翻译输出 =
-  translOut=false
-  // 发送翻译
-  transEnd=false
+  translation: { [key: string]: string | boolean } = {
+    translateMethod: 'GLM-4 Flash',
+    sourceLanguage: 'auto',
+    targetLanguage: 'zh-Ch',
+    autoTranslateIn: false,
+    autoTranslateOut: false,
+    showOriginal: false,
+  }
 
   constructor() {
     this.getStore()
-    // chrome.storage.sync.get(['wbs'], (result) => {
-    //   if (result.wbs) {
-    //     this.isLogin = result.wbs.isLogin ?? false
-    //     this.botReply = result.wbs.botReply ?? 'close'
-    //     this.phoneFilter = result.wbs.phoneFilter ?? []
-    //     this.translSource = result.wbs.translSource ?? false
-    //     this.translOut = result.wbs.translOut ?? false
-    //     this.transEnd = result.wbs.transEnd ?? false
-    //   }
-    // })
   }
   reset() {
     this.isLogin = false
-    this.botReply = 'close'
+    this.botReply = 'open'
+    this.authorization = ''
+    this.salesAgent = ''
+    this.phoneFilter = ['']
+    this.translation = {
+      translateMethod: 'GLM-4 Flash',
+      sourceLanguage: 'auto',
+      targetLanguage: 'zh-Ch',
+      autoTranslateIn: false,
+      autoTranslateOut: false,
+      showOriginal: false,
+    }
+
   }
 
   addFilterPhone(phone: string) {
@@ -50,17 +56,17 @@ class WhatsBotStatus {
     chrome.storage.sync.get(['wbs'], (result) => {
       if (result.wbs) {
         this.isLogin = result.wbs.isLogin ?? false
-        this.botReply = result.wbs.botReply ?? 'close'
+        this.botReply = result.wbs.botReply ?? 'open'
         this.phoneFilter = result.wbs.phoneFilter ?? []
-        this.translSource = result.wbs.translSource ?? false
-        this.translOut = result.wbs.translOut ?? false
-        this.transEnd = result.wbs.transEnd ?? false
+        this.authorization = result.wbs.authorization ?? ''
+        this.salesAgent = result.wbs.salesAgent ?? ''
+        this.translation = result.wbs.translation ?? {}
       }
     })
   }
 
   removeFilterPhone(phone: string): void {
-    this.phoneFilter = this.phoneFilter.filter(p => p !== phone);
+    this.phoneFilter = this.phoneFilter.filter((p) => p !== phone)
   }
 }
 

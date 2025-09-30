@@ -3,6 +3,7 @@ import App from './App.vue'
 import './index.css'
 import { wbs } from './utils/WhatsBotStatus'
 import { setPhoneFilter } from './api/wa'
+import { observeMessageOut } from './translate'
 
 console.info('contentScript is running')
 
@@ -100,6 +101,7 @@ function observeChatList() {
     const chatListNodes = chatList.childNodes
     if (chatListNodes.length >= 1) {
       chatListNodes.forEach((node) => {
+        node.addEventListener('click', (e) => {observeMessageOut()})
         if (node instanceof Element) {
           const tillterDiv = node.querySelector('div._ak8l._ap1_') as HTMLElement
           if (tillterDiv?.querySelector('#tags')) {
@@ -221,16 +223,24 @@ document.addEventListener('click', (event: Event) => {
       const phone_number = texts[1]
       const isInFilter = wbs.phoneFilter.some((number) => number === phone_number)
       if (isInFilter) {
-        wbs.phoneFilter = wbs.phoneFilter.filter((number) => number !== phone_number)
-        target.style.backgroundColor = 'darkred'
-        target.innerText = 'close 🤖'
+        setPhoneFilter().then((res) => {
+          if (res) {
+            wbs.phoneFilter = wbs.phoneFilter.filter((number) => number !== phone_number)
+            target.style.backgroundColor = 'darkred'
+            target.innerText = 'close 🤖'
+          }
+        })
       } else {
-        wbs.addFilterPhone(phone_number)
-        target.style.backgroundColor = '#3cd2cd'
-        target.innerText = 'open 🤖'
+        setPhoneFilter().then((res) => {
+          if (res) {
+            wbs.addFilterPhone(phone_number)
+            setPhoneFilter()
+            target.style.backgroundColor = '#3cd2cd'
+            target.innerText = 'open 🤖'
+          }
+        })
       }
       console.log('当前过滤列表:', wbs.phoneFilter)
-      setPhoneFilter()
     }
   }
 })

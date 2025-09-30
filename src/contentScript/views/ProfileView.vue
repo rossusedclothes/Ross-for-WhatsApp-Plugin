@@ -4,12 +4,10 @@
     <div v-if="!isLoggedIn" class="qr-section">
       <div class="qr-header">
         <h3 class="text-lg font-semibold text-white mb-2">扫码登录 WhatsApp</h3>
-        <p class="text-sm text-gray-400">使用手机扫描二维码完成登录</p>
       </div>
 
       <div class="qr-code-container">
         <div class="qr-code">
-          <p class="qr-subtitle">请使用手机扫描</p>
           <div>
             <canvas class="qr-code" id="canvas"></canvas>
           </div>
