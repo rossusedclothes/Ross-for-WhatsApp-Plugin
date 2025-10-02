@@ -2,7 +2,7 @@
   <div class="space-y-6">
     <div class="bg-white/5 rounded-lg p-6">
       <h3 class="text-lg font-semibold text-white mb-4">客户标签管理</h3>
-      
+
       <div class="space-y-4">
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-2">添加新标签</label>
@@ -32,7 +32,7 @@
             </button>
           </div>
         </div>
-        
+
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-2">现有标签</label>
           <div class="space-y-2">
@@ -42,9 +42,7 @@
               class="flex items-center justify-between p-3 bg-white/5 rounded-lg"
             >
               <div class="flex items-center space-x-3">
-                <div
-                  :class="`w-4 h-4 rounded-full bg-${tag.color}-500`"
-                ></div>
+                <div :class="`w-4 h-4 rounded-full bg-${tag.color}-500`"></div>
                 <span class="text-sm text-white">{{ tag.name }}</span>
                 <span class="text-xs text-gray-400">({{ tag.count }} 个联系人)</span>
               </div>
@@ -67,7 +65,7 @@
         </div>
       </div>
     </div>
-    
+
     <div class="bg-white/5 rounded-lg p-6">
       <h4 class="text-md font-semibold text-white mb-4">标签统计</h4>
       <div class="grid grid-cols-2 gap-4">
@@ -93,7 +91,7 @@ const tags = ref([
   { name: 'VIP客户', color: 'red', count: 12 },
   { name: '潜在客户', color: 'blue', count: 25 },
   { name: '老客户', color: 'green', count: 18 },
-  { name: '新客户', color: 'yellow', count: 8 }
+  { name: '新客户', color: 'yellow', count: 8 },
 ])
 
 const totalTaggedContacts = computed(() => {
@@ -105,7 +103,7 @@ function addTag() {
     tags.value.push({
       name: newTag.value.trim(),
       color: newTagColor.value,
-      count: 0
+      count: 0,
     })
     newTag.value = ''
   }

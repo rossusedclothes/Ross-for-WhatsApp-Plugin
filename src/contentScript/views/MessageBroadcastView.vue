@@ -2,17 +2,28 @@
   <div class="space-y-6">
     <div class="bg-white/5 rounded-lg p-6">
       <h3 class="text-lg font-semibold text-white mb-4">消息群发设置</h3>
-      
+
       <div class="space-y-4">
         <div>
-          <label class="block text-sm font-medium text-gray-300 mb-2">消息内容</label>
+          <label class="block text-sm font-medium text-gray-300 mb-2">手机号,称呼
+            <span class="text-red-400 text-sm">*</span>
+          </label>
+          <input
+            v-model="phoneNumber"
+            class="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            placeholder="输入手机号和称呼，多个手机号请用英文逗号分隔..."
+          ></input>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">消息内容
+            <span class="text-red-400 text-sm">*</span></label>
           <textarea
             v-model="messageContent"
             class="w-full h-24 px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             placeholder="输入要群发的消息内容..."
           ></textarea>
         </div>
-        
+
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-2">发送间隔（秒）</label>
           <input
@@ -24,7 +35,7 @@
             placeholder="1"
           />
         </div>
-        
+
         <div class="flex items-center space-x-4">
           <button
             @click="startBroadcast"
@@ -42,7 +53,7 @@
         </div>
       </div>
     </div>
-    
+
     <div class="bg-white/5 rounded-lg p-6">
       <h4 class="text-md font-semibold text-white mb-4">群发状态</h4>
       <div class="space-y-2">
@@ -65,7 +76,7 @@
 
 <script lang="ts" setup>
 import { ref } from 'vue'
-
+const phoneNumber =ref([''])
 const messageContent = ref('')
 const sendInterval = ref(2)
 const sentCount = ref(0)

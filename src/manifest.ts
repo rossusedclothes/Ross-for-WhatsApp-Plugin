@@ -44,7 +44,5 @@ export default defineManifest({
   chrome_url_overrides: {
     newtab: 'newtab.html',
   },
-  host_permissions: [
-    "http://127.0.0.1:8000/*"
-  ]
+  host_permissions: ['http://127.0.0.1:8000/*'],
 })

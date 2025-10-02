@@ -2,7 +2,7 @@
   <div class="space-y-6">
     <div class="bg-white/5 rounded-lg p-6">
       <h3 class="text-lg font-semibold text-white mb-4">号码验证</h3>
-      
+
       <div class="space-y-4">
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-2">手机号码</label>
@@ -13,7 +13,7 @@
             placeholder="请输入手机号码"
           />
         </div>
-        
+
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-2">验证类型</label>
           <select
@@ -25,7 +25,7 @@
             <option value="both">双重验证</option>
           </select>
         </div>
-        
+
         <button
           @click="verifyNumber"
           :disabled="!phoneNumber.trim()"
@@ -35,7 +35,7 @@
         </button>
       </div>
     </div>
-    
+
     <div class="bg-white/5 rounded-lg p-6">
       <h4 class="text-md font-semibold text-white mb-4">验证结果</h4>
       <div v-if="verificationResult" class="space-y-2">
@@ -56,9 +56,7 @@
           </span>
         </div>
       </div>
-      <div v-else class="text-sm text-gray-400">
-        暂无验证结果
-      </div>
+      <div v-else class="text-sm text-gray-400">暂无验证结果</div>
     </div>
   </div>
 </template>
@@ -77,7 +75,7 @@ function verifyNumber() {
   verificationResult.value = {
     phone: phoneNumber.value,
     isValid: true,
-    hasWhatsApp: true
+    hasWhatsApp: true,
   }
 }
 </script>

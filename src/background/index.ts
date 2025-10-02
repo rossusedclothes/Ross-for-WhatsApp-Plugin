@@ -1,7 +1,6 @@
 console.log('background is running')
 const GOOGLE_ORIGIN = 'whatsapp.com'
 
-
 // chrome.runtime.onInstalled.addListener(() => {
 //   chrome.contextMenus.create({
 //     id: 'openSidePanel',
@@ -41,5 +40,3 @@ const GOOGLE_ORIGIN = 'whatsapp.com'
 //     });
 //   }
 // });
-
-

@@ -72,6 +72,7 @@ function initialize(): void {
   }
   if (!container.hasChildNodes()) {
     const app = createApp(App)
+
     app.mount(container)
   }
 }
@@ -101,7 +102,9 @@ function observeChatList() {
     const chatListNodes = chatList.childNodes
     if (chatListNodes.length >= 1) {
       chatListNodes.forEach((node) => {
-        node.addEventListener('click', (e) => {observeMessageOut()})
+        node.addEventListener('click', (e) => {
+          observeMessageOut()
+        })
         if (node instanceof Element) {
           const tillterDiv = node.querySelector('div._ak8l._ap1_') as HTMLElement
           if (tillterDiv?.querySelector('#tags')) {
@@ -212,6 +215,7 @@ const updateChatListButtons = () => {
     }
   })
 }
+let isProcessing = false
 
 document.addEventListener('click', (event: Event) => {
   const target = event.target as HTMLElement
@@ -242,6 +246,28 @@ document.addEventListener('click', (event: Event) => {
       }
       console.log('当前过滤列表:', wbs.phoneFilter)
     }
+
+    return
   }
-})
-// //*[@id="app"]/div[2]/div[3]/div/div[4]
+
+
+  const sendButton = document.querySelector('[data-tab="11"][aria-label="发送"]') as HTMLElement
+  if (sendButton && (sendButton === target || sendButton.contains(target))) {
+    console.log('🎯 拦截到发送按钮的左键点击')
+    replaceSpanText()
+    sendButton.click()
+    return
+  }
+},true)
+
+function replaceSpanText() {
+  const span = document.querySelector('.selectable-text.copyable-text.xkrh14z') as HTMLElement
+  if (span) {
+    console.log('原始文本:', span.innerText)
+    // 替换文本内容
+    span.textContent = '测试文本'
+    console.log('替换后的文本:', span.innerText)
+  } else {
+    console.log('未找到目标 span 元素')
+  }
+}

@@ -1,6 +1,29 @@
 import { wbs } from '../../utils/WhatsBotStatus'
+import { request } from '../../utils/request'
 
+const url = 'http://127.0.0.1:8000/api'
 const baseUrl = 'http://127.0.0.1:8000'
+
+export async function getWaQrCode() {
+  return await request.get(`${url}/qrcode`)
+}
+
+export async function setWaPhoneFilter() {
+  return await request.post(`${url}/switch/phone_filter`, {
+    phoneNumbers: wbs.phoneFilter.join(','),
+  })
+}
+
+export async function waSwitchAIReply() {
+  return await request.get(`${url}/switch/ai_reply`)
+}
+
+export async function getWaAdvertisement() {
+  return await request.post(`${url}/advertisement`, {
+    authorization: wbs.authorization,
+    salesAgent: wbs.salesAgent,
+  })
+}
 
 export async function getQrCode() {
   try {
