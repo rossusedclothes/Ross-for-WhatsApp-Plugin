@@ -2,9 +2,8 @@
   <div>
     <TopTabs @select="onSelect" />
     <popup></popup>
+    <QuestionAnswer></QuestionAnswer>
   </div>
-
-  <!-- 虚拟挂载点（保持与原逻辑位置一致） -->
 </template>
 
 <script setup lang="ts" name="App">
@@ -12,6 +11,7 @@ import { onUnmounted, ref } from 'vue'
 import TopTabs from './TopTabs.vue'
 import Popup from './componses/Popup.vue'
 import { wbs } from './utils/WhatsBotStatus'
+import QuestionAnswer from './componses/QuestionAnswer.vue'
 
 const activeTab = ref<'overview' | 'contacts' | 'automation' | 'settings'>('overview')
 

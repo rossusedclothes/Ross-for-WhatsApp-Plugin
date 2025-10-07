@@ -135,7 +135,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, watchEffect } from 'vue'
+import { onBeforeUnmount, ref, watchEffect } from 'vue'
 import { glm4FlashTranslate, observeMessageOut, translate } from '../translate'
 import { wbs } from '../utils/WhatsBotStatus'
 
@@ -193,6 +193,11 @@ watchEffect(() => {
   wbs.setStore()
   observeMessageOut() // 触发翻译
 })
+
+onBeforeUnmount( ()=>{
+  wbs.setStore()
+})
+
 </script>
 
 <style scoped></style>

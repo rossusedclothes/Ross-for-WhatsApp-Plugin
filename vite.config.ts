@@ -2,6 +2,8 @@ import { defineConfig } from 'vite'
 import { crx } from '@crxjs/vite-plugin'
 import vue from '@vitejs/plugin-vue'
 import manifest from './src/manifest'
+import obfuscatorPlugin from 'vite-plugin-obfuscator'
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   const production = mode === 'production'
@@ -17,7 +19,10 @@ export default defineConfig(({ mode }) => {
         },
       },
     },
-    plugins: [crx({ manifest }), vue(), ],
+    plugins: [crx({ manifest }), vue(),
+
+
+    ],
     legacy: {
       skipWebSocketTokenCheck: true,
     },

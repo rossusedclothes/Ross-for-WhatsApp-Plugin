@@ -148,7 +148,7 @@ export const translate = async (messageInList: NodeListOf<Element>): Promise<voi
 }
 
 // 翻译调用封装（保持你原来的实现）
-const translateLanguage = async (text: string): Promise<string> => {
+export const translateLanguage = async (text: string): Promise<string> => {
   if (wbs.translation) {
     const param = `${wbs.translation.sourceLanguage}|${wbs.translation.targetLanguage}`
     switch (wbs.translation.translateMethod) {

@@ -54,13 +54,13 @@ export async function setPhoneFilter() {
       }),
     })
     if (!response.ok) {
-      alert('Failed to set phone filter\n' + response.status + '' + response.statusText)
+      console.error('Failed to set phone filter\n' + response.status + '' + response.statusText)
       throw new Error('Failed to set phone filter ' + response.status)
     }
     await response.json()
     return true
   } catch (error) {
-    alert('Setup failed: Please check if the robot is started error: \t' + error)
+    console.error('Setup failed: Please check if the robot is started error: \t' + error)
     return false
   }
 }
@@ -86,4 +86,15 @@ export const getAdvertisement = async (): Promise<any> => {
   } catch (err) {
     console.log(err)
   }
+}
+
+export const massSendingApi = async (data: any) => {
+  const response = await fetch(`${baseUrl}/api/mass_sending`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(data),
+  })
+  return response
 }

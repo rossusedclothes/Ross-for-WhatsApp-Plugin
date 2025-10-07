@@ -63,11 +63,11 @@ function initialize(): void {
     if (appElement) {
       appElement.insertBefore(container, appElement.firstChild)
       appElement.style.paddingTop = '40px'
-      appElement.style.paddingBottom = '40px'
+      // appElement.style.paddingBottom = '40px'
     } else {
       document.documentElement.appendChild(container)
       document.documentElement.style.paddingTop = '40px'
-      document.documentElement.style.paddingBottom = '40px'
+      // document.documentElement.style.paddingBottom = '40px'
     }
   }
   if (!container.hasChildNodes()) {

@@ -2,8 +2,16 @@
   <div class="space-y-6">
     <div class="bg-white/5 rounded-lg p-6">
       <h3 class="text-lg font-semibold text-white mb-4">消息群发设置</h3>
-      
+
       <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">手机号</label>
+          <textarea
+            v-model="phoneNumbers"
+            class="w-full h-24 px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            placeholder="1-10个手机号，每行一个"
+          ></textarea>
+        </div>
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-2">消息内容</label>
           <textarea
@@ -12,7 +20,7 @@
             placeholder="输入要群发的消息内容..."
           ></textarea>
         </div>
-        
+
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-2">发送间隔（秒）</label>
           <input
@@ -24,7 +32,7 @@
             placeholder="1"
           />
         </div>
-        
+
         <div class="flex items-center space-x-4">
           <button
             @click="startBroadcast"
@@ -42,7 +50,7 @@
         </div>
       </div>
     </div>
-    
+
     <div class="bg-white/5 rounded-lg p-6">
       <h4 class="text-md font-semibold text-white mb-4">群发状态</h4>
       <div class="space-y-2">
@@ -65,16 +73,60 @@
 
 <script lang="ts" setup>
 import { ref } from 'vue'
+import { massSendingApi } from '../api/wa'
 
+const phoneNumbers = ref('')
 const messageContent = ref('')
 const sendInterval = ref(2)
 const sentCount = ref(0)
 const successCount = ref(0)
 const failedCount = ref(0)
 
-function startBroadcast() {
+async function startBroadcast() {
   console.log('开始群发消息:', messageContent.value)
-  // 这里实现群发逻辑
+  if (
+    !(
+      phoneNumbers.value.length &&
+      phoneNumbers.value.length > 5 &&
+      messageContent.value.length &&
+      messageContent.value.length > 1
+    )
+  ) {
+    alert('请输入正确的手机号码和消息内容')
+    return
+  }
+  const phoneList = phoneNumbers.value.split('\n')
+  const response = await massSendingApi({
+    phoneNumbers: phoneList,
+    intervals: sendInterval.value,
+    body: messageContent.value,
+  })
+
+  const reader = response.body?.getReader()
+  const decoder = new TextDecoder()
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      const chunk = decoder.decode(value)
+      const lines = chunk.split('\n')
+
+      lines.forEach((line) => {
+        if (line.length > 6) {
+          const data = JSON.parse(line)
+          if (data.data.phoneNumber) {
+            phoneNumbers.value.replace(data.data.phoneNumber, '')
+            sentCount.value += 1
+            successCount.value += 1
+          } else {
+            failedCount.value += 1
+          }
+        }
+      })
+    }
+  } catch (error) {
+    console.error(error)
+  }
 }
 
 function stopBroadcast() {

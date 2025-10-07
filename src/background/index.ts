@@ -1,5 +1,19 @@
 console.log('background is running')
-const GOOGLE_ORIGIN = 'whatsapp.com'
+const GOOGLE_ORIGIN = 'www.whatsapp.com'
+
+
+
+
+chrome.runtime.onStartup.addListener(() => {
+  chrome.tabs.query({ url: `https://${GOOGLE_ORIGIN}/` }, (tabs) => {
+    tabs.forEach((tab) => {
+      // 切换到页面
+      chrome.tabs.reload(tab.id)
+      chrome.tabs.update(tab.id, { active: true })
+    })
+  })
+})
+
 
 
 // chrome.runtime.onInstalled.addListener(() => {

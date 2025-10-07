@@ -4,6 +4,7 @@ class WhatsBotStatus {
   authorization = ''
   salesAgent = ''
   phoneFilter = ['']
+  sendTranslation =  false
   translation: { [key: string]: string | boolean } = {
     translateMethod: 'GLM-4 Flash',
     sourceLanguage: 'auto',
@@ -12,6 +13,7 @@ class WhatsBotStatus {
     autoTranslateOut: false,
     showOriginal: false,
   }
+
 
   constructor() {
     this.getStore()
@@ -22,6 +24,7 @@ class WhatsBotStatus {
     this.authorization = ''
     this.salesAgent = ''
     this.phoneFilter = ['']
+    this.sendTranslation = false
     this.translation = {
       translateMethod: 'GLM-4 Flash',
       sourceLanguage: 'auto',

@@ -122,6 +122,7 @@ import MessageBroadcastView from './views/MessageBroadcastView.vue'
 import TranslationView from './views/TranslationView.vue'
 import QuickReplyView from './views/QuickReplyView.vue'
 import ProfileView from './views/ProfileView.vue'
+import QuestionAnswerView from './views/QuestionAnswerView.vue'
 import { getAdvertisement, switchAIReply } from './api/wa'
 import { wbs } from './utils/WhatsBotStatus'
 
@@ -191,6 +192,13 @@ const features = [
     description: '快速回复',
     component: QuickReplyView
   },
+    {
+    key: 'question-answer',
+    name: '问答配置',
+    icon: '💾',
+    description: '问答配置',
+    component: QuestionAnswerView
+  },
   // {
   //   key: 'message-backup',
   //   name: '消息备份',
@@ -224,6 +232,7 @@ const botReplyStatus=ref(wbs.botReply ?? 'open')
 // 根据 activeFeature 计算当前组件
 const currentView = computed(() => {
   const feature = features.find(f => f.key === activeFeature.value)
+
   return feature?.component || MessageBroadcastView
 })
 

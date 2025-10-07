@@ -2,7 +2,7 @@
   <div class="space-y-6">
     <div class="bg-white/5 rounded-lg p-6">
       <h3 class="text-lg font-semibold text-white mb-4">常用语管理</h3>
-      
+
       <div class="space-y-4">
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-2">添加常用语</label>
@@ -22,9 +22,22 @@
             </button>
           </div>
         </div>
-        
+
         <div>
-          <label class="block text-sm font-medium text-gray-300 mb-2">常用语列表</label>
+          <div class="flex flex-row items-center justify-between">
+            <label class="block text-sm font-medium text-gray-300 mb-2">常用语列表</label>
+            <div class="flex flex-row gap-2 items-center justify-center mb-2">
+              <input
+                type="checkbox"
+                v-model="sendTranslation"
+                @click="toggleTranslation"
+                class="text-emerald-500 bg-gray-100 rounded border-gray-300 focus:ring-emerald-500 focus:ring-2"
+              />
+              <label @click="toggleTranslation" class="text-sm font-medium text-gray-300"
+                >发送翻译</label
+              >
+            </div>
+          </div>
           <div class="space-y-2 max-h-48 overflow-y-auto">
             <div
               v-for="(reply, index) in quickReplies"
@@ -51,40 +64,48 @@
         </div>
       </div>
     </div>
-    
+
     <div class="bg-white/5 rounded-lg p-6">
       <h4 class="text-md font-semibold text-white mb-4">快速回复设置</h4>
       <div class="space-y-3">
         <label class="flex items-center space-x-2">
-          <input type="checkbox" v-model="enableQuickReply" class="rounded">
+          <input type="checkbox" v-model="enableQuickReply" class="rounded" />
           <span class="text-sm text-gray-300">启用快速回复</span>
         </label>
         <label class="flex items-center space-x-2">
-          <input type="checkbox" v-model="showInChat" class="rounded">
+          <input type="checkbox" v-model="showInChat" class="rounded" />
           <span class="text-sm text-gray-300">在聊天中显示快捷按钮</span>
         </label>
-        <label class="flex items-center space-x-2">
-          <input type="checkbox" v-model="autoComplete" class="rounded">
-          <span class="text-sm text-gray-300">自动补全功能</span>
-        </label>
+        <!--        <label class="flex items-center space-x-2">-->
+        <!--          <input type="checkbox" v-model="autoComplete" class="rounded" />-->
+        <!--          <span class="text-sm text-gray-300">自动补全功能</span>-->
+        <!--        </label>-->
       </div>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { onBeforeUnmount, ref } from 'vue'
+import { translateLanguage } from '../translate'
+import { wbs } from '../utils/WhatsBotStatus'
 
 const newQuickReply = ref('')
 const quickReplies = ref([
   '您好，有什么可以帮助您的吗？',
   '谢谢您的咨询！',
   '请稍等，我马上为您处理。',
-  '祝您生活愉快！'
+  '祝您生活愉快！',
 ])
 const enableQuickReply = ref(true)
 const showInChat = ref(true)
 const autoComplete = ref(false)
+const sendTranslation = ref(wbs.sendTranslation || false)
+
+function toggleTranslation() {
+  sendTranslation.value = !sendTranslation.value
+  wbs.sendTranslation = sendTranslation.value
+}
 
 function addQuickReply() {
   if (newQuickReply.value.trim()) {
@@ -97,10 +118,66 @@ function removeQuickReply(index: number) {
   quickReplies.value.splice(index, 1)
 }
 
-function useQuickReply(reply: string) {
-  console.log('使用快速回复:', reply)
-  // 这里实现使用快速回复的逻辑
+async function useQuickReply(reply: string) {
+  var elementBefore = document.querySelector(
+    'div[aria-activedescendant][aria-placeholder="输入消息"]>p[dir=auto].selectable-text.copyable-text.x15bjb6t.x1n2onr6',
+  )
+  var elementAfter = document.querySelector(
+    'div[aria-activedescendant][aria-placeholder="输入消息"]>p[dir=ltr].selectable-text.copyable-text.x15bjb6t.x1n2onr6',
+  )
+  await simulateTyping(elementAfter ?? elementBefore, reply)
+
 }
+
+async function simulateTyping(element: HTMLElement, text: string) {
+  // ✅ 一次性插入整个字符串
+  clearWithKeyboard(element)
+  if (sendTranslation.value == true) {
+    text = await translateLanguage(text)
+  }
+  document.execCommand('insertText', false, text)
+  // 触发事件通知 React
+  element.dispatchEvent(
+    new Event('input', {
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+    }),
+  )
+  await new Promise((resolve) => setTimeout(resolve, 100))
+  const sendBtn = document.querySelector('[aria-label="发送"][data-tab]') as HTMLElement
+  if (sendBtn) {
+    sendBtn.click()
+  }
+}
+
+function clearWithKeyboard(element: HTMLElement) {
+  const keyboardEvent = (type: string, key: string, ctrlKey = false) => {
+    element.dispatchEvent(
+      new KeyboardEvent(type, {
+        key,
+        keyCode: key.charCodeAt(0),
+        ctrlKey, // 模拟 Ctrl 键
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+      }),
+    )
+  }
+
+  // 1. 全选：Ctrl + A
+  element.focus() // 确保元素获得焦点
+  keyboardEvent('keydown', 'a', true)
+  keyboardEvent('keyup', 'a', true)
+
+  // 2. 删除：Backspace
+  keyboardEvent('keydown', 'Backspace')
+  keyboardEvent('keyup', 'Backspace')
+}
+
+onBeforeUnmount(() => {
+  wbs.setStore()
+})
 </script>
 
 <style scoped></style>
