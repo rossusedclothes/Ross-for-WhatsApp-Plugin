@@ -1,6 +1,5 @@
 // 简单缓存，避免重复翻译相同文本
 import { wbs } from './utils/WhatsBotStatus'
-
 const translationCache = new Map<string, string>()
 let messageObserver: MutationObserver | null = null
 export async function observeMessageOut() {
@@ -217,20 +216,10 @@ export const glm4FlashTranslate = async (
       messages: [
         {
           role: 'system',
-          content: `
-          你是翻译外贸助手。
-请严格按照我提供的格式进行翻译：\`源语言|目标语言, 待翻译文本\`
-直接返回翻译结果，不要包含任何多余解释或附加内容。
-示例：输入 \`en|zh-CN, This is a book.\`
-输出 \`这是一本书。\`
-
-
-          `,
-        },
-        {
-          role: 'user',
-          content: `${param},${text}`,
-        },
+          content: `你是翻译外贸助手。请严格按照我提供的格式进行翻译：\`源语言|目标语言, 待翻译文本\`直接返回翻译结果，不要包含任何多余解释或附加内容。示例：输入 \`en|zh-CN, This is a book.\`输出 \`这是一本书。\`
+          以下是输入：${param}
+          `,},
+        {role: 'user',content: `${text}`,},
       ],
       temperature: 0.6,
       max_tokens: 1024,
@@ -257,17 +246,12 @@ export const deepseekV3Translate = async (param: string, text: string) => {
       messages: [
         {
           role: 'system',
-          content: `
-                    你是翻译外贸助手。
-请严格按照我提供的格式进行翻译：\`源语言|目标语言, 待翻译文本\`
-直接返回翻译结果，不要包含任何多余解释或附加内容。
-示例：输入 \`en|zh-CN, This is a book.\`
-输出 \`这是一本书。\`
-          `,
-        },
+          content: `你是翻译外贸助手。请严格按照我提供的格式进行翻译：\`源语言|目标语言, 待翻译文本\`直接返回翻译结果，不要包含任何多余解释或附加内容。示例：输入 \`en|zh-CN, This is a book.\`输出 \`这是一本书。\`
+          以下是输入：${param}
+          `,},
         {
           role: 'user',
-          content: `${param},${text}`,
+          content: `${text}`,
         },
       ],
     }),
