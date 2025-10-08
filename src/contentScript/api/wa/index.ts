@@ -9,7 +9,7 @@ export async function getWaQrCode() {
 }
 
 export async function setWaPhoneFilter() {
-  return await request.post(`${url}/switch/phone_filter`, {
+  return await request.post(`${url}/filter/phone`, {
     phoneNumbers: wbs.phoneFilter.join(','),
   })
 }
@@ -17,6 +17,11 @@ export async function setWaPhoneFilter() {
 export async function waSwitchAIReply() {
   return await request.get(`${url}/switch/ai_reply`)
 }
+
+export async function getWaStatusReply() {
+  return await request.get(`${url}/status/ai_reply`)
+}
+
 
 export async function getWaAdvertisement() {
   return await request.post(`${url}/advertisement`, {

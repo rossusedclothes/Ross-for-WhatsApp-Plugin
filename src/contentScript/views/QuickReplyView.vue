@@ -1,4 +1,4 @@
-<template>
+<template xmlns="http://www.w3.org/1999/html">
   <div class="space-y-6">
     <div class="bg-white/5 rounded-lg p-6">
       <h3 class="text-lg font-semibold text-white mb-4">常用语管理</h3>
@@ -32,17 +32,6 @@
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-300 mb-2">常用语列表</label>
-          <div
-            class="w-full overflow-x-scroll h-32 flex flex-row items-center justify-start gap-2 text-gray-300 text-sm font-medium"
-          >
-            <!--            字体不换行-->
-            <button
-              class="w-13 h-10 bg-white/10 bg-blue-500 rounded-lg"
-              style="text-align: center; white-space: nowrap"
-              :class="{ 'bg-emerald-400': categoryActive === category.value }"
-              v-for="category in categories"
-              @click="categoryActive = category.value"
           <div class="flex flex-row items-center justify-between">
             <label class="block text-sm font-medium text-gray-300 mb-2">常用语列表</label>
             <div class="flex flex-row gap-2 items-center justify-center mb-2">
@@ -57,73 +46,74 @@
               >
             </div>
           </div>
-          <div class="space-y-2 max-h-48 overflow-y-auto">
-            <div
-              v-for="(reply, index) in quickReplies"
-              :key="index"
-              class="flex items-center justify-between p-3 bg-white/5 rounded-lg"
+          <div class="flex-row flex items-center gap-2">
+            <button
+              class="w-13 h-10 bg-white/10 bg-blue-500 rounded-lg"
+              style="text-align: center; white-space: nowrap"
+              :class="{ 'bg-emerald-400': categoryActive === category.value }"
+              v-for="category in categories"
+              @click="categoryActive = category.value"
             >
               {{ category.label }}
             </button>
           </div>
-
-          <div class="space-y-2 max-h-96 overflow-y-scroll">
-            <div v-for="(reply, index) in quickReplies" :key="index">
-              <div
-                v-if="reply.category === categoryActive"
-                class="flex items-start justify-start p-3 bg-white/5 rounded-lg"
-              >
-                <span class="text-sm text-white flex-1">{{ reply.text }}</span>
-                <div class="flex space-x-2">
-                  <button
-                    @click="useQuickReply(reply.text)"
-                    class="px-2 py-1 bg-emerald-500 text-white text-xs rounded hover:bg-emerald-600 transition-colors"
+          <div
+            class="w-full overflow-x-scroll h-32 flex flex-row items-center justify-start gap-2 text-gray-300 text-sm font-medium"
+          >
+            <!--            字体不换行-->
+            <div class="space-y-2 max-h-48 overflow-y-auto">
+              <div class="space-y-2 max-h-96 overflow-y-scroll">
+                <div v-for="(reply, index) in quickReplies" :key="index">
+                  <div v-if="reply.category === categoryActive"
+                    class="flex flex-row  items-start justify-between p-3 bg-white/5 rounded-lg"
                   >
-                    使用
-                  </button>
-                  <button
-                    @click="removeQuickReply(index)"
-                    class="px-2 py-1 bg-red-500 text-white text-xs rounded hover:bg-red-600 transition-colors"
-                  >
-                    删除
-                  </button>
+                    <span class="text-sm text-white flex-1 w-full">{{reply.text.substring(0, 30)}} </span>
+                    <div class="flex space-x-2">
+                      <button
+                        @click="useQuickReply(reply.text)"
+                        class="px-2 py-1 bg-emerald-500 text-white text-xs rounded hover:bg-emerald-600 transition-colors"
+                      >
+                        使用
+                      </button>
+                      <button
+                        @click="removeQuickReply(index)"
+                        class="px-2 py-1 bg-red-500 text-white text-xs rounded hover:bg-red-600 transition-colors"
+                      >
+                        删除
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </div>
 
-    <div class="bg-white/5 rounded-lg p-6">
-      <h4 class="text-md font-semibold text-white mb-4">快速回复设置</h4>
-      <div class="space-y-3">
-        <label class="flex items-center space-x-2">
-          <input type="checkbox" v-model="enableQuickReplyTrans" class="rounded" />
-          <span class="text-sm text-gray-300">启用快速回复含义(发生时翻译成目标语言,在翻译中设置)</span>
-        </label>
-          <input type="checkbox" v-model="enableQuickReply" class="rounded" />
-          <span class="text-sm text-gray-300">启用快速回复</span>
-        </label>
-        <label class="flex items-center space-x-2">
-          <input type="checkbox" v-model="showInChat" class="rounded" />
-          <span class="text-sm text-gray-300">在聊天中显示快捷按钮</span>
-        </label>
-        <!--        <label class="flex items-center space-x-2">-->
-        <!--          <input type="checkbox" v-model="autoComplete" class="rounded" />-->
-        <!--          <span class="text-sm text-gray-300">自动补全功能</span>-->
-        <!--        </label>-->
+        <div class="bg-white/5 rounded-lg p-6">
+          <h4 class="text-md font-semibold text-white mb-4">快速回复设置</h4>
+          <div class="space-y-3">
+            <label class="flex items-center space-x-2"> </label>
+            <label class="flex items-center space-x-2">
+              <input type="checkbox" v-model="showInChat" class="rounded" />
+              <span class="text-sm text-gray-300">在聊天中显示快捷按钮</span>
+            </label>
+            <!--        <label class="flex items-center space-x-2">-->
+            <!--          <input type="checkbox" v-model="autoComplete" class="rounded" />-->
+            <!--          <span class="text-sm text-gray-300">自动补全功能</span>-->
+            <!--        </label>-->
+          </div>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { onMounted, onUnmounted, ref } from 'vue'
-import { useQuickReplies } from '../hooks/useQuickReplies'
-import { onBeforeUnmount, ref } from 'vue'
+import { onMounted, onUnmounted, ref, onBeforeUnmount } from 'vue'
+import { QuickReply, useQuickReplies } from '../hooks/useQuickReplies'
 import { translateLanguage } from '../translate'
 import { wbs } from '../utils/WhatsBotStatus'
+import * as querystring from 'node:querystring'
 
 const newQuickReply = ref('')
 
@@ -137,12 +127,7 @@ const {
   addCategory,
   deleteCategory,
 } = useQuickReplies()
-const quickReplies = ref([
-  '您好，有什么可以帮助您的吗？',
-  '谢谢您的咨询！',
-  '请稍等，我马上为您处理。',
-  '祝您生活愉快！',
-])
+
 const enableQuickReply = ref(true)
 const showInChat = ref(true)
 const autoComplete = ref(false)
@@ -153,7 +138,6 @@ function toggleTranslation() {
   wbs.sendTranslation = sendTranslation.value
 }
 
-const enableQuickReplyTrans = ref(true)
 const categoryActive = ref('common')
 
 function add() {
@@ -166,80 +150,70 @@ function removeQuickReply(index: number) {
   quickReplies.value.splice(index, 1)
 }
 
-async function useQuickReply(reply: string) {
-  var elementBefore = document.querySelector(
-    'div[aria-activedescendant][aria-placeholder="输入消息"]>p[dir=auto].selectable-text.copyable-text.x15bjb6t.x1n2onr6',
-  )
-  var elementAfter = document.querySelector(
-    'div[aria-activedescendant][aria-placeholder="输入消息"]>p[dir=ltr].selectable-text.copyable-text.x15bjb6t.x1n2onr6',
-  )
-  await simulateTyping(elementAfter ?? elementBefore, reply)
-
+async function loadStorage() {
+  const data = await chrome.storage.local.get(['quickReplies'])
+  if (data.quickReplies) {
+    quickReplies.value = Object.values(data.quickReplies)
+  }
 }
 
-async function loadStorange() {
-  const data = await chrome.storage.sync.get([
-    'quickReplies',
-    'enableQuickReply',
-  ])
+async function useQuickReply(reply: string) {
+  let elementBefore = document.querySelector(
+    'div[aria-activedescendant][aria-placeholder="输入消息"]>p[dir=auto].selectable-text.copyable-text.x15bjb6t.x1n2onr6',
+  ) as HTMLElement
+  let elementAfter = document.querySelector(
+    'div[aria-activedescendant][aria-placeholder="输入消息"]>p[dir=ltr].selectable-text.copyable-text.x15bjb6t.x1n2onr6',
+  ) as HTMLElement
+  await simulateTyping(elementAfter ?? elementBefore, reply)
+}
+
+async function simulateTyping(element: HTMLElement, text: string) {
+  if (!element) {
+    console.error('Element not found')
+    return
+  }
+  await clearWithKeyboard(element)
+  if (sendTranslation.value === true) {
+    text = await translateLanguage(text)
+  }
+  element.focus()
+  const inputEvent = new InputEvent('input', {
+    data: text,
+    bubbles: true,
+    cancelable: true,
+    composed: true,
+    inputType: 'insertText',
+  })
+  element.textContent = text // 直接设置内容
+  element.dispatchEvent(inputEvent)
+  // 根据长度计算等待时间
+  await new Promise((r) => setTimeout(r, 100))
+  const sendBtn = document.querySelector('[aria-label="发送"][data-tab]') as HTMLElement
+  console.log("sendBtn", sendBtn)
+  if (sendBtn) {
+    sendBtn.click()
+    await new Promise((r) => setTimeout(r, 100))
+    await clearWithKeyboard(element)
+  }
+}
+
+async function clearWithKeyboard(element: HTMLElement) {
+  element.textContent = ''
+  element.dispatchEvent(
+    new InputEvent('input', { bubbles: true, composed: true, inputType: 'deleteContentBackward' }),
+  )
 }
 
 onMounted(async () => {
-  await loadStorange()
+  await loadStorage()
 })
 
 onUnmounted(() => {
-  chrome.storage.sync.set({
+  chrome.storage.local.set( {
     quickReplies: quickReplies.value,
-    enableQuickReplyTrans: enableQuickReplyTrans.value,
   })
+
 })
-
-async function simulateTyping(element: HTMLElement, text: string) {
-  // ✅ 一次性插入整个字符串
-  clearWithKeyboard(element)
-  if (sendTranslation.value == true) {
-    text = await translateLanguage(text)
-  }
-  document.execCommand('insertText', false, text)
-  // 触发事件通知 React
-  element.dispatchEvent(
-    new Event('input', {
-      bubbles: true,
-      cancelable: true,
-      composed: true,
-    }),
-  )
-  await new Promise((resolve) => setTimeout(resolve, 100))
-  const sendBtn = document.querySelector('[aria-label="发送"][data-tab]') as HTMLElement
-  if (sendBtn) {
-    sendBtn.click()
-  }
-}
-
-function clearWithKeyboard(element: HTMLElement) {
-  const keyboardEvent = (type: string, key: string, ctrlKey = false) => {
-    element.dispatchEvent(
-      new KeyboardEvent(type, {
-        key,
-        keyCode: key.charCodeAt(0),
-        ctrlKey, // 模拟 Ctrl 键
-        bubbles: true,
-        cancelable: true,
-        composed: true,
-      }),
-    )
-  }
-
-  // 1. 全选：Ctrl + A
-  element.focus() // 确保元素获得焦点
-  keyboardEvent('keydown', 'a', true)
-  keyboardEvent('keyup', 'a', true)
-
-  // 2. 删除：Backspace
-  keyboardEvent('keydown', 'Backspace')
-  keyboardEvent('keyup', 'Backspace')
-}
 
 onBeforeUnmount(() => {
   wbs.setStore()

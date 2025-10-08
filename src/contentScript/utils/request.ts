@@ -88,7 +88,7 @@ class HttpRequest {
     const result: Result = await response.json()
 
     // 可以根据需要在这里处理特定的业务逻辑状态码
-    if (result.status !== 200) {
+    if (response.status !== 200) {
       throw new Error(result.message || '请求失败')
     }
 

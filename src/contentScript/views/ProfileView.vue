@@ -154,12 +154,12 @@ const logout = () => {
 }
 
 // 组件挂载时检查登录状态
-onMounted(() => {
+onMounted(async () => {
   // 首次立即拉取
-  fetchQrCode()
+  await fetchQrCode()
   // 每隔13s轮询
-  const intervalId = setInterval(() => {
-    fetchQrCode()
+  const intervalId = setInterval(async () => {
+    await fetchQrCode()
   }, 13000)
   // 卸载时清理
   window.addEventListener('beforeunload', () => clearInterval(intervalId), { once: true })

@@ -13,7 +13,7 @@ export async function observeMessageOut() {
 
   // select listens target
   const targetNode = document.querySelector(
-    '#main > div.x1n2onr6.x1vjfegm.x1cqoux5.x14yy4lh > div > div.x10l6tqk.x13vifvy.x1o0tod.xupqr0c.x9f619.x78zum5.xdt5ytf.xh8yej3.x5yr21d.x6ikm8r.x1rife3k.xjbqb8w.x1ewm37j > div.x3psx0u.xwib8y2.x1c1uobl.xrmvbpv.xh8yej3.xquzyny.xvc5jky.x11t971q',
+    'div.x1n2onr6.x1vjfegm.x1cqoux5.x14yy4lh',
   ) as HTMLElement
   var observerOptions = {
     childList: true,
@@ -25,6 +25,7 @@ export async function observeMessageOut() {
   }
   // start new observe target
   messageObserver.observe(targetNode, observerOptions)
+  console.log('开始监听消息')
 }
 
 function handleNewMessageOut(mutationList: MutationRecord[]) {
@@ -34,25 +35,23 @@ function handleNewMessageOut(mutationList: MutationRecord[]) {
         console.log('A child node has been added or removed.')
         mutation.addedNodes.forEach((node) => {
           if (node.nodeType === Node.ELEMENT_NODE) {
-            if (node.nodeType === Node.ELEMENT_NODE) {
-              if (node instanceof Element) {
-                if (wbs.translation.autoTranslateOut) {
-                  const messageOuts = node.querySelectorAll('.message-out')
-                  if (messageOuts.length > 0) {
-                    messageOuts.forEach((element: Element) => {
-                      console.log('在新增节点中发现 .message-out:', element)
-                    })
-                    translate(messageOuts)
-                  }
+            if (node instanceof Element) {
+              if (wbs.translation.autoTranslateOut) {
+                const messageOuts = node.querySelectorAll('.message-out')
+                if (messageOuts.length > 0) {
+                  messageOuts.forEach((element: Element) => {
+                    console.log('在新增节点中发现 .message-out:', element)
+                  })
+                  translate(messageOuts)
                 }
-                if (wbs.translation.autoTranslateIn) {
-                  const messageOuts = node.querySelectorAll('.message-in')
-                  if (messageOuts.length > 0) {
-                    messageOuts.forEach((element: Element) => {
-                      console.log('在新增节点中发现 .message-out:', element)
-                    })
-                    translate(messageOuts)
-                  }
+              }
+              if (wbs.translation.autoTranslateIn) {
+                const messageOuts = node.querySelectorAll('.message-in')
+                if (messageOuts.length > 0) {
+                  messageOuts.forEach((element: Element) => {
+                    console.log('在新增节点中发现 .message-out:', element)
+                  })
+                  translate(messageOuts)
                 }
               }
             }
@@ -167,7 +166,7 @@ export const translateLanguage = async (text: string): Promise<string> => {
   }
 }
 
-export const googleTranslate = async (text: string, param: string): Promise<string> => {
+export const googleTranslate = async (text: string, param: string='en|zh-CN'): Promise<string> => {
   const [sl, tl] = param.split('|')
   const url = `https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=${sl}&tl=${tl}&q=${encodeURIComponent(
     text,
@@ -202,7 +201,7 @@ export const mymemoryTranslate = async (
 
 export const glm4FlashTranslate = async (
   text: string,
-  param: string = 'en|en-CN',
+  param: string = 'en|zh-CN',
 ): Promise<string> => {
   const token = 'd74cdb740ec247fc8602aad767c91c0a.tbkBrq3YwOPl3K48'
   const response = await fetch('https://open.bigmodel.cn/api/paas/v4/chat/completions', {
@@ -216,10 +215,19 @@ export const glm4FlashTranslate = async (
       messages: [
         {
           role: 'system',
-          content: `你是翻译外贸助手。请严格按照我提供的格式进行翻译：\`源语言|目标语言, 待翻译文本\`直接返回翻译结果，不要包含任何多余解释或附加内容。示例：输入 \`en|zh-CN, This is a book.\`输出 \`这是一本书。\`
-          以下是输入：${param}
-          `,},
-        {role: 'user',content: `${text}`,},
+          content: `你是一个专业的外贸翻译助手。请严格遵循以下格式进行翻译：
+
+输入格式：\\\`源语言|目标语言\\\`
+要求：
+1. 仅返回翻译结果，不要添加任何解释、注释或额外内容。
+2. 如果源语言和目标语言相同，直接返回原文。
+3. 保持原句语义准确，风格自然。
+4. 若检测到用户输入内容属于目标语言，请自动交换源语言与目标语言后进行翻译。
+
+# 输入
+${param}`,
+        },
+        { role: 'user', content: `${text}` },
       ],
       temperature: 0.6,
       max_tokens: 1024,
@@ -233,7 +241,7 @@ export const glm4FlashTranslate = async (
   }
 }
 
-export const deepseekV3Translate = async (param: string, text: string) => {
+export const deepseekV3Translate = async (text: string, param: string='en|zh-CN') => {
   const token = 'sk-zensghrdirwtpeqqulmcgecccpcfepvklzjbwcmrbniclnds' // 替换成你的实际 token
   const response = await fetch('https://api.siliconflow.cn/v1/chat/completions', {
     method: 'POST',
@@ -246,9 +254,18 @@ export const deepseekV3Translate = async (param: string, text: string) => {
       messages: [
         {
           role: 'system',
-          content: `你是翻译外贸助手。请严格按照我提供的格式进行翻译：\`源语言|目标语言, 待翻译文本\`直接返回翻译结果，不要包含任何多余解释或附加内容。示例：输入 \`en|zh-CN, This is a book.\`输出 \`这是一本书。\`
-          以下是输入：${param}
-          `,},
+          content: `你是一个专业的外贸翻译助手。请严格遵循以下格式进行翻译：
+
+输入格式：\\\`源语言|目标语言\\\`
+要求：
+1. 仅返回翻译结果，不要添加任何解释、注释或额外内容。
+2. 如果源语言和目标语言相同，直接返回原文。
+3. 保持原句语义准确，风格自然。
+4. 若检测到用户输入内容属于目标语言，请自动交换源语言与目标语言后进行翻译。
+
+# 输入
+${param}`,
+        },
         {
           role: 'user',
           content: `${text}`,
@@ -264,3 +281,5 @@ export const deepseekV3Translate = async (param: string, text: string) => {
 }
 
 export const siliconflowTranslate = async (param: string, text: string) => {}
+
+

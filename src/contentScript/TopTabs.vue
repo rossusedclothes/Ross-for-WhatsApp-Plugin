@@ -37,7 +37,7 @@
       </div>
       <div class="flex gap-2 flex-row items-center justify-center">
         <button
-          v-if="botReplyStatus === 'open'"
+          v-if="botReplyStatus === 'close'"
           @click="switchRobotReply"
           class="crx-tab-button h-[26px] px-2.5 rounded-md border border-white/10 bg-white/10 text-xs transition-all duration-150 hover:bg-white/20"
           style="background-color: #3b82f6"
@@ -149,7 +149,7 @@ import TranslationView from './views/TranslationView.vue'
 import QuickReplyView from './views/QuickReplyView.vue'
 import ProfileView from './views/ProfileView.vue'
 import QuestionAnswerView from './views/QuestionAnswerView.vue'
-import { getAdvertisement, switchAIReply } from './api/wa'
+import { getAdvertisement, getWaStatusReply, switchAIReply } from './api/wa'
 import { wbs } from './utils/WhatsBotStatus'
 import LanguageAnalysisView from './views/LanguageAnalysisView.vue'
 
@@ -219,12 +219,12 @@ const features = [
     description: '快速回复',
     component: QuickReplyView,
   },
-    {
+  {
     key: 'question-answer',
     name: '问答配置',
     icon: '💾',
     description: '问答配置',
-    component: QuestionAnswerView
+    component: QuestionAnswerView,
   },
   // {
   //   key: 'message-backup',
@@ -238,7 +238,7 @@ const features = [
     name: '用语分析',
     icon: '📊',
     description: '分析聊天用语和情感',
-    component: LanguageAnalysisView
+    component: LanguageAnalysisView,
   },
   // {
   //   key: 'customer-tags',
@@ -309,18 +309,40 @@ const setAdvertisement = async () => {
   })
 }
 
+const getStatusReply = async () => {
+  try {
+    const data = await getWaStatusReply()
+    if (data.message) {
+      botReplyStatus.value = data.message
+    }
+  } catch (e) {
+    botReplyStatus.value = 'close'
+  }
+}
+
 watchEffect(() => {
   wbs.authorization = authorization.value
   wbs.salesAgent = salesAgent.value
+  wbs.botReply = botReplyStatus.value
 })
 
 // 生命周期钩子
-onMounted(() => {
+onMounted(async () => {
   document.addEventListener('keydown', handleKeydown)
+  // 首次立即拉取
+  await getStatusReply()
+  // 每隔13s轮询
+  const intervalId = setInterval(async () => {
+    await getStatusReply()
+  }, 30000)
+
+  window.addEventListener('beforeunload', () => clearInterval(intervalId), { once: true })
 })
 
 onUnmounted(() => {
   document.removeEventListener('keydown', handleKeydown)
+  wbs.setStore()
+
 })
 
 // 暴露方法给父组件使用

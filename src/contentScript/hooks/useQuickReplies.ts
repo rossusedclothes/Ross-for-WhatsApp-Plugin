@@ -1,5 +1,5 @@
 import { ref, computed } from 'vue'
-interface QuickReply {
+export interface QuickReply {
   id: string | number
   text: string
   category?: string // 分类：greeting, farewell, common, custom...
