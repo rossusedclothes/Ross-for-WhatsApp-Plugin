@@ -2,7 +2,7 @@
   <div class="space-y-6">
     <div class="bg-white/5 rounded-lg p-6">
       <h3 class="text-lg font-semibold text-white mb-4">导出联系人</h3>
-      
+
       <div class="space-y-4">
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-2">导出格式</label>
@@ -15,25 +15,25 @@
             <option value="json">JSON 文件</option>
           </select>
         </div>
-        
+
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-2">包含字段</label>
           <div class="space-y-2">
             <label class="flex items-center space-x-2">
-              <input type="checkbox" v-model="includeName" class="rounded">
+              <input type="checkbox" v-model="includeName" class="rounded" />
               <span class="text-sm text-gray-300">姓名</span>
             </label>
             <label class="flex items-center space-x-2">
-              <input type="checkbox" v-model="includePhone" class="rounded">
+              <input type="checkbox" v-model="includePhone" class="rounded" />
               <span class="text-sm text-gray-300">电话号码</span>
             </label>
             <label class="flex items-center space-x-2">
-              <input type="checkbox" v-model="includeStatus" class="rounded">
+              <input type="checkbox" v-model="includeStatus" class="rounded" />
               <span class="text-sm text-gray-300">状态消息</span>
             </label>
           </div>
         </div>
-        
+
         <button
           @click="exportContacts"
           class="w-full px-4 py-2 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 transition-colors"
@@ -42,7 +42,7 @@
         </button>
       </div>
     </div>
-    
+
     <div class="bg-white/5 rounded-lg p-6">
       <h4 class="text-md font-semibold text-white mb-4">导出历史</h4>
       <div class="space-y-2">
@@ -65,7 +65,7 @@ function exportContacts() {
     format: exportFormat.value,
     includeName: includeName.value,
     includePhone: includePhone.value,
-    includeStatus: includeStatus.value
+    includeStatus: includeStatus.value,
   })
   // 这里实现导出逻辑
 }

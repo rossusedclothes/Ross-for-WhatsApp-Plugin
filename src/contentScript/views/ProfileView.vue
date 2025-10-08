@@ -79,11 +79,11 @@
 <script lang="ts" setup>
 import { onMounted, ref } from 'vue'
 import QRCode from 'qrcode'
-import { getQrCode, setPhoneFilter } from '../api/wa'
+import { getQrCode, getWaQrCode, setPhoneFilter, setWaPhoneFilter } from '../api/wa'
 import { wbs } from '../utils/WhatsBotStatus'
 
 async function fetchQrCode() {
-  const response: any = await getQrCode()
+  const response: any = await getWaQrCode()
   if (response?.status === 'ok') {
     if (!response.data?.isLogin) {
       QRCode.toCanvas(
@@ -101,7 +101,7 @@ async function fetchQrCode() {
       )
     } else {
       wbs.setLogin(true)
-      await setPhoneFilter()
+      await setWaPhoneFilter()
     }
   }
   isLoggedIn.value = wbs.isLogin

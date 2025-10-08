@@ -9,7 +9,7 @@
           <textarea
             v-model="phoneNumbers"
             class="w-full h-24 px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            placeholder="1-10个手机号，每行一个"
+            placeholder="1-n个手机号，每行一个"
           ></textarea>
         </div>
         <div>

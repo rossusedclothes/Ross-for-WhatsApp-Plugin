@@ -2,23 +2,23 @@
   <div class="space-y-6">
     <div class="bg-white/5 rounded-lg p-6">
       <h3 class="text-lg font-semibold text-white mb-4">自动回复设置</h3>
-      
+
       <div class="space-y-4">
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-2">启用自动回复</label>
           <div class="flex items-center space-x-4">
             <label class="flex items-center space-x-2">
-              <input type="radio" v-model="autoReplyEnabled" value="true" class="rounded">
+              <input type="radio" v-model="autoReplyEnabled" value="true" class="rounded" />
               <span class="text-sm text-gray-300">启用</span>
             </label>
             <label class="flex items-center space-x-2">
-              <input type="radio" v-model="autoReplyEnabled" value="false" class="rounded">
+              <input type="radio" v-model="autoReplyEnabled" value="false" class="rounded" />
               <span class="text-sm text-gray-300">禁用</span>
             </label>
           </div>
         </div>
-        
-<!--        <div v-if="autoReplyEnabled === 'true'">
+
+        <!--        <div v-if="autoReplyEnabled === 'true'">
           <label class="block text-sm font-medium text-gray-300 mb-2">回复消息</label>
           <textarea
             v-model="replyMessage"
@@ -69,7 +69,7 @@
         </button>-->
       </div>
     </div>
-    
+
     <div class="bg-white/5 rounded-lg p-6">
       <h4 class="text-md font-semibold text-white mb-4">自动回复统计</h4>
       <div class="grid grid-cols-2 gap-4">
@@ -103,7 +103,7 @@ function saveAutoReply() {
     enabled: autoReplyEnabled.value,
     message: replyMessage.value,
     keywords: keywords.value,
-    delay: delayTime.value
+    delay: delayTime.value,
   })
   // 这里实现保存逻辑
 }

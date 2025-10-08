@@ -15,7 +15,6 @@ chrome.runtime.onStartup.addListener(() => {
 })
 
 
-
 // chrome.runtime.onInstalled.addListener(() => {
 //   chrome.contextMenus.create({
 //     id: 'openSidePanel',
@@ -55,5 +54,3 @@ chrome.runtime.onStartup.addListener(() => {
 //     });
 //   }
 // });
-
-

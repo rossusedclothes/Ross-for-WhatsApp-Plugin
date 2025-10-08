@@ -33,7 +33,6 @@ class WhatsBotStatus {
       autoTranslateOut: false,
       showOriginal: false,
     }
-
   }
 
   addFilterPhone(phone: string) {

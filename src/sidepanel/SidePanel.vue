@@ -1,8 +1,4 @@
-
-<script setup lang="ts" name="SidePanel">
-</script>
+<script setup lang="ts" name="SidePanel"></script>
 <template>
-  <div>
-    "SidePanel"
-  </div>
+  <div>"SidePanel"</div>
 </template>
