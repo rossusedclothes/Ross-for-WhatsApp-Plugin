@@ -4,6 +4,8 @@ import { request } from '../../utils/request'
 const url = 'http://127.0.0.1:8000/api'
 const baseUrl = 'http://127.0.0.1:8000'
 
+
+// 优化版本
 export async function getWaQrCode() {
   return await request.get(`${url}/qrcode`)
 }
@@ -23,13 +25,22 @@ export async function getWaStatusReply() {
 }
 
 
-export async function getWaAdvertisement() {
+export async function postWaAdvertisement() {
   return await request.post(`${url}/advertisement`, {
     authorization: wbs.authorization,
     salesAgent: wbs.salesAgent,
   })
 }
 
+export async function putWaAdvertisement(params: any) {
+  return await request.put(`${url}/advertisement`, params)
+}
+
+export async function postFeedback(params: any) {
+  return await request.post(`${url}/feedback`, params)
+}
+
+// ================================
 export async function getQrCode() {
   try {
     const controller = new AbortController()

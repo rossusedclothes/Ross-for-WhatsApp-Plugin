@@ -67,17 +67,17 @@
           <span class="btn-icon">🔄</span>
           刷新信息
         </button>
-        <button class="action-btn secondary" @click="logout">
-          <span class="btn-icon">🚪</span>
-          退出登录
-        </button>
+<!--        <button class="action-btn secondary" @click="logout">-->
+<!--          <span class="btn-icon">🚪</span>-->
+<!--          退出登录-->
+<!--        </button>-->
       </div>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import QRCode from 'qrcode'
 import { getQrCode, getWaQrCode, setPhoneFilter, setWaPhoneFilter } from '../api/wa'
 import { wbs } from '../utils/WhatsBotStatus'
@@ -158,12 +158,14 @@ onMounted(async () => {
   // 首次立即拉取
   await fetchQrCode()
   // 每隔13s轮询
-  const intervalId = setInterval(async () => {
+  let intervalId = setInterval(async () => {
     await fetchQrCode()
   }, 13000)
-  // 卸载时清理
+
   window.addEventListener('beforeunload', () => clearInterval(intervalId), { once: true })
 })
+
+
 </script>
 
 <style scoped>

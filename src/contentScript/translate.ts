@@ -242,7 +242,7 @@ ${param}`,
 }
 
 export const deepseekV3Translate = async (text: string, param: string='en|zh-CN') => {
-  const token = 'sk-zensghrdirwtpeqqulmcgecccpcfepvklzjbwcmrbniclnds' // 替换成你的实际 token
+  const token = 'sk-ghtsknqgmjnnqxjbjmvcvczoprsuywkhfkxrjthwqemkdrfx' // 替换成你的实际 token
   const response = await fetch('https://api.siliconflow.cn/v1/chat/completions', {
     method: 'POST',
     headers: {

@@ -15,6 +15,8 @@ class Request{
 const request = new  Request()
 
 
+interface IResponse {}
+
 export const getQuestionListApi = (params: any): Promise<IResponse> => {
   return request.get({ url: '/bot/qa/question', params })
 }

@@ -19,11 +19,11 @@
           v-model="salesAgent"
           placeholder="you name"
         />
+        <button class="btn btn-primary" @click="setSalesAgent">设置</button>
         <button
           v-if="!advertisementStatus"
           @click="setAdvertisement"
-          style="background-color: darkred"
-          class="crx-tab-button h-[26px] px-2.5 rounded-md border border-white/10 text-xs transition-all duration-150 hover:bg-white/20"
+          class="crx-tab-button btn-primary px-2.5 rounded-md border border-white/10  transition-all duration-150 hover:bg-white/20"
         >
           投流接待
         </button>
@@ -149,9 +149,11 @@ import TranslationView from './views/TranslationView.vue'
 import QuickReplyView from './views/QuickReplyView.vue'
 import ProfileView from './views/ProfileView.vue'
 import QuestionAnswerView from './views/QuestionAnswerView.vue'
-import { getAdvertisement, getWaStatusReply, switchAIReply } from './api/wa'
+import { getAdvertisement, getWaStatusReply, putWaAdvertisement, switchAIReply } from './api/wa'
 import { wbs } from './utils/WhatsBotStatus'
 import LanguageAnalysisView from './views/LanguageAnalysisView.vue'
+import Toastify from 'toastify-js'
+import FeedbackView from './views/FeedbackView.vue'
 
 const emit = defineEmits<{
   (e: 'select', key: TabKey): void
@@ -219,13 +221,13 @@ const features = [
     description: '快速回复',
     component: QuickReplyView,
   },
-  {
-    key: 'question-answer',
-    name: '问答配置',
-    icon: '💾',
-    description: '问答配置',
-    component: QuestionAnswerView,
-  },
+  // {
+  //   key: 'question-answer',
+  //   name: '问答配置（开发中）',
+  //   icon: '💾',
+  //   description: '问答配置',
+  //   component: QuestionAnswerView,
+  // },
   // {
   //   key: 'message-backup',
   //   name: '消息备份',
@@ -234,8 +236,15 @@ const features = [
   //   component: MessageBackupView
   // },
   {
+    key: 'feedback',
+    name: '问题反馈',
+    icon: '💡',
+    description: '问题反馈',
+    component: FeedbackView,
+  },
+  {
     key: 'language-analysis',
-    name: '用语分析',
+    name: '用语分析（开发中）',
     icon: '📊',
     description: '分析聊天用语和情感',
     component: LanguageAnalysisView,
@@ -301,6 +310,40 @@ function handleKeydown(event: KeyboardEvent) {
   }
 }
 
+const setSalesAgent = async () => {
+  wbs.authorization = authorization.value
+  wbs.salesAgent = salesAgent.value
+  const resp = await putWaAdvertisement({
+    authorization: authorization.value,
+    salesAgent: salesAgent.value,
+  })
+  if (resp.status === 'error') {
+    Toastify({
+      text: `设置失败:${resp.message}`,
+      duration: 3000,
+      newWindow: true,
+      close: true,
+      gravity: 'top',
+      stopOnFocus: true,
+      style: { background: 'rgb(255, 0, 0)' },
+      onClick: function () {},
+    }).showToast()
+    return
+  } else {
+    Toastify({
+      text: `设置成功`,
+      duration: 3000,
+      newWindow: true,
+      close: true,
+      gravity: 'top',
+      position: 'center',
+      stopOnFocus: true,
+      style: { background: 'rgb(0, 128, 0)' },
+      onClick: function () {},
+    }).showToast()
+  }
+}
+
 const setAdvertisement = async () => {
   wbs.authorization = authorization.value
   wbs.salesAgent = salesAgent.value
@@ -342,7 +385,6 @@ onMounted(async () => {
 onUnmounted(() => {
   document.removeEventListener('keydown', handleKeydown)
   wbs.setStore()
-
 })
 
 // 暴露方法给父组件使用

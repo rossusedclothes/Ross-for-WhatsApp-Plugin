@@ -1,5 +1,6 @@
+import Toastify from 'toastify-js'
 interface Result {
-  status: number
+  status: any
   message: string
   data: any
 }
@@ -82,6 +83,13 @@ class HttpRequest {
   // 处理响应
   private async handleResponse(response: Response): Promise<Result> {
     if (!response.ok) {
+      Toastify({
+        text: response.statusText,
+        duration: 3000,
+        gravity: 'top',
+        position: 'center',
+        backgroundColor: 'linear-gradient(to right, #ff5f6d, #ffc371)',
+      })
       throw new Error(`HTTP error! status: ${response.status}`)
     }
 
@@ -89,6 +97,13 @@ class HttpRequest {
 
     // 可以根据需要在这里处理特定的业务逻辑状态码
     if (response.status !== 200) {
+      Toastify({
+        text: result.message,
+        duration: 3000,
+        gravity: 'top',
+        position: 'center',
+        backgroundColor: 'linear-gradient(to right, #ff5f6d, #ffc371)',
+      })
       throw new Error(result.message || '请求失败')
     }
 

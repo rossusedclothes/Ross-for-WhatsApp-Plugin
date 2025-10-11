@@ -1,6 +1,7 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 import '../index.css'
+import "toastify-js/src/toastify.css"
 import { wbs } from './utils/WhatsBotStatus'
 import { setPhoneFilter } from './api/wa'
 import { observeMessageOut } from './translate'
