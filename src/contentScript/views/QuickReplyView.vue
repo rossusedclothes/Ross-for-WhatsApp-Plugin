@@ -64,10 +64,13 @@
             <div class="space-y-2 max-h-48 overflow-y-auto">
               <div class="space-y-2 max-h-96 overflow-y-scroll">
                 <div v-for="(reply, index) in quickReplies" :key="index">
-                  <div v-if="reply.category === categoryActive"
-                    class="flex flex-row  items-start justify-between p-3 bg-white/5 rounded-lg"
+                  <div
+                    v-if="reply.category === categoryActive"
+                    class="flex flex-row items-start justify-between p-3 bg-white/5 rounded-lg"
                   >
-                    <span class="text-sm text-white flex-1 w-full">{{reply.text.substring(0, 30)}} </span>
+                    <span class="text-sm text-white flex-1 w-full"
+                      >{{ reply.text.substring(0, 30) }}
+                    </span>
                     <div class="flex space-x-2">
                       <button
                         @click="useQuickReply(reply.text)"
@@ -90,12 +93,12 @@
         </div>
 
         <div class="bg-white/5 rounded-lg p-6">
-          <h4 class="text-md font-semibold text-white mb-4">快速回复设置</h4>
+          <!--          <h4 class="text-md font-semibold text-white mb-4">快速回复设置</h4>-->
           <div class="space-y-3">
             <label class="flex items-center space-x-2"> </label>
             <label class="flex items-center space-x-2">
-              <input type="checkbox" v-model="showInChat" class="rounded" />
-              <span class="text-sm text-gray-300">在聊天中显示快捷按钮</span>
+              <!--              <input type="checkbox" v-model="showInChat" class="rounded" />-->
+              <!--              <span class="text-sm text-gray-300">在聊天中显示快捷按钮</span>-->
             </label>
             <!--        <label class="flex items-center space-x-2">-->
             <!--          <input type="checkbox" v-model="autoComplete" class="rounded" />-->
@@ -109,11 +112,10 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, onUnmounted, ref, onBeforeUnmount } from 'vue'
-import { QuickReply, useQuickReplies } from '../hooks/useQuickReplies'
-import { translateLanguage } from '../translate'
+import { onBeforeUnmount, onMounted, onUnmounted, ref } from 'vue'
+import { useQuickReplies } from '../hooks/useQuickReplies'
+import { deepseekV3Translate } from '../translate'
 import { wbs } from '../utils/WhatsBotStatus'
-import * as querystring from 'node:querystring'
 
 const newQuickReply = ref('')
 
@@ -174,7 +176,7 @@ async function simulateTyping(element: HTMLElement, text: string) {
   }
   await clearWithKeyboard(element)
   if (sendTranslation.value === true) {
-    text = await translateLanguage(text)
+    text = await deepseekV3Translate(text, 'zh-CN|en')
   }
   element.focus()
   const inputEvent = new InputEvent('input', {
@@ -189,7 +191,7 @@ async function simulateTyping(element: HTMLElement, text: string) {
   // 根据长度计算等待时间
   await new Promise((r) => setTimeout(r, 100))
   const sendBtn = document.querySelector('[aria-label="发送"][data-tab]') as HTMLElement
-  console.log("sendBtn", sendBtn)
+  console.log('sendBtn', sendBtn)
   if (sendBtn) {
     sendBtn.click()
     await new Promise((r) => setTimeout(r, 100))
@@ -209,10 +211,9 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
-  chrome.storage.local.set( {
+  chrome.storage.local.set({
     quickReplies: quickReplies.value,
   })
-
 })
 
 onBeforeUnmount(() => {

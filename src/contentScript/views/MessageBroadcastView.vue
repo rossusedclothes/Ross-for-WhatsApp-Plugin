@@ -9,7 +9,14 @@
           <textarea
             v-model="phoneNumbers"
             class="w-full h-24 px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            placeholder="1-n个手机号，每行一个"
+            placeholder="1-n个手机号或者称呼，每行一个
+示例:
++86 123 1234 12345
+Facebook
++86 423 1234 12345
+Wati Hong Kong
+"
+
           ></textarea>
         </div>
         <div>
@@ -105,6 +112,7 @@ async function startBroadcast() {
   const reader = response.body?.getReader()
   const decoder = new TextDecoder()
   try {
+
     while (true) {
       const { done, value } = await reader.read()
       if (done) break

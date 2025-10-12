@@ -126,9 +126,9 @@ const loadUserInfo = () => {
   // 这里应该从实际的数据源加载用户信息
   // 暂时使用模拟数据
   userInfo.value = {
-    name: '张三',
-    phone: '+86 138 0013 8000',
-    status: '忙碌中，请稍后联系',
+    name: '已登录',
+    phone: '+00 000 0000 0000',
+    status: '机器人正在运行',
     avatar: '',
     lastSeen: '2分钟前',
   }

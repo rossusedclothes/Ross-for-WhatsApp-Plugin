@@ -6,6 +6,8 @@ export async function observeMessageOut() {
   // disconnect previous observer
   if (messageObserver) {
     messageObserver.disconnect()
+    translationCache.clear()
+    console.log('清空翻译缓存')
     console.log('断开之前的消息监听')
   } else {
     messageObserver = new MutationObserver(handleNewMessageOut)
@@ -222,8 +224,7 @@ export const glm4FlashTranslate = async (
 1. 仅返回翻译结果，不要添加任何解释、注释或额外内容。
 2. 如果源语言和目标语言相同，直接返回原文。
 3. 保持原句语义准确，风格自然。
-4. 若检测到用户输入内容属于目标语言，请自动交换源语言与目标语言后进行翻译。
-
+4. 若检测到用户输入内容属于目标语言，请灵活交换源语言与目标语言后进行翻译。
 # 输入
 ${param}`,
         },
@@ -261,7 +262,7 @@ export const deepseekV3Translate = async (text: string, param: string='en|zh-CN'
 1. 仅返回翻译结果，不要添加任何解释、注释或额外内容。
 2. 如果源语言和目标语言相同，直接返回原文。
 3. 保持原句语义准确，风格自然。
-4. 若检测到用户输入内容属于目标语言，请自动交换源语言与目标语言后进行翻译。
+4. 若检测到用户输入内容属于目标语言，请灵活交换源语言与目标语言后进行翻译。
 
 # 输入
 ${param}`,
