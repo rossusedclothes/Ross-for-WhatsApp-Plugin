@@ -1,5 +1,5 @@
 <template xmlns="http://www.w3.org/1999/html">
-  <div class="space-y-6">
+  <div class="space-y-6 overflow-y-scroll max-h-128">
     <div class="bg-white/5 rounded-lg p-6">
       <h3 class="text-lg font-semibold text-white mb-4">常用语管理</h3>
 

@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="h-full">
     <!-- 顶部标签栏 -->
     <div
       id="crx-injected-top-tabs"
@@ -273,6 +273,7 @@ function selectTab(key: TabKey, idx: number) {
   activeTab.value = key
   openSidebar()
   emit('select', key)
+
 }
 
 async function switchRobotReply() {
@@ -295,10 +296,20 @@ function getCurrentFeature() {
 
 function openSidebar() {
   sidebarOpened.value = true
+  setAppRightPadding("35rem")
 }
 
 function closeSidebar() {
   sidebarOpened.value = false
+  setAppRightPadding("0")
+}
+
+function setAppRightPadding(value: string){
+  const app = document.getElementById("app")
+  if (app) {
+    console.log("===========================================================================================")
+    app.style.paddingRight=value;
+  }
 }
 
 // 键盘事件处理

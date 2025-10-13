@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-6">
+  <div class="space-y-6 overflow-y-scroll max-h-128">
     <div class="bg-white/5 rounded-lg p-6">
       <div class="mb-4">
         <h3 class="text-lg font-semibold text-white mb-4">翻译方式</h3>
@@ -81,8 +81,11 @@
           </button>
         </h4>
       </div>
-      <div class="bg-white/10 rounded-lg p-4">
-        <p class="text-white">{{ translationResult }}</p>
+      <div class="bg-white/10 rounded-lg p-1 overflow-y-scroll max-w-full">
+        <textarea
+          v-model="translationResult"
+          class="w-full h-24 px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        ></textarea>
       </div>
     </div>
 
@@ -194,10 +197,9 @@ watchEffect(() => {
   observeMessageOut() // 触发翻译
 })
 
-onBeforeUnmount( ()=>{
+onBeforeUnmount(() => {
   wbs.setStore()
 })
-
 </script>
 
 <style scoped></style>

@@ -130,7 +130,7 @@
   display: flex;
 }
 .flex-1 {
-  flex: 1 1 0%;
+  flex: 1 1 0;
 }
 
 .flex-col {
@@ -1201,6 +1201,9 @@ max-h-32{
 .max-h-96{
   max-height: 24rem;
 }
+.max-h-128{
+    max-height: 48rem;
+}
 .max-h-full {
   max-height: 100%;
 }
@@ -2122,7 +2125,7 @@ max-h-32{
   letter-spacing: -0.025em;
 }
 .tracking-normal {
-  letter-spacing: 0em;
+  letter-spacing: 0;
 }
 .tracking-wide {
   letter-spacing: 0.025em;
