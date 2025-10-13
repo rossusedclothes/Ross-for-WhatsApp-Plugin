@@ -130,7 +130,7 @@
   display: flex;
 }
 .flex-1 {
-  flex: 1 1 0;
+  flex: 1 1 0%;
 }
 
 .flex-col {
@@ -2125,7 +2125,7 @@ max-h-32{
   letter-spacing: -0.025em;
 }
 .tracking-normal {
-  letter-spacing: 0;
+  letter-spacing: 0em;
 }
 .tracking-wide {
   letter-spacing: 0.025em;
