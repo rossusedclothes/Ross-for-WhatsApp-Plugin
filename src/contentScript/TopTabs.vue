@@ -19,11 +19,11 @@
           v-model="salesAgent"
           placeholder="you name"
         />
-        <button class="btn btn-primary" @click="setSalesAgent">设置</button>
+        <button class="btn btn-primary" @click="setSalesAgent(true)">设置</button>
         <button
           v-if="!advertisementStatus"
           @click="setAdvertisement"
-          class="crx-tab-button btn-primary px-2.5 rounded-md border border-white/10  transition-all duration-150 hover:bg-white/20"
+          class="crx-tab-button btn-primary px-2.5 rounded-md border border-white/10 transition-all duration-150 hover:bg-white/20"
         >
           投流接待
         </button>
@@ -100,10 +100,8 @@
               ]"
               @click="selectFeature(feature.key)"
             >
-              <div class="flex items-center gap-3">
                 <span class="text-lg">{{ feature.icon }}</span>
                 <span>{{ feature.name }}</span>
-              </div>
             </button>
           </div>
         </nav>
@@ -122,7 +120,7 @@
             style="color: red"
             @click="closeSidebar"
           >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-5 h-5" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -310,7 +308,7 @@ function handleKeydown(event: KeyboardEvent) {
   }
 }
 
-const setSalesAgent = async () => {
+const setSalesAgent = async (isHit: boolean = false) => {
   wbs.authorization = authorization.value
   wbs.salesAgent = salesAgent.value
   const resp = await putWaAdvertisement({
@@ -319,7 +317,7 @@ const setSalesAgent = async () => {
   })
   if (resp.status === 'error') {
     Toastify({
-      text: `设置失败:${resp.message}`,
+      text: `设置失败:请先填写你的手机号和称呼\n${resp.message}`,
       duration: 3000,
       newWindow: true,
       close: true,
@@ -330,17 +328,20 @@ const setSalesAgent = async () => {
     }).showToast()
     return
   } else {
-    Toastify({
-      text: `设置成功`,
-      duration: 3000,
-      newWindow: true,
-      close: true,
-      gravity: 'top',
-      position: 'center',
-      stopOnFocus: true,
-      style: { background: 'rgb(0, 128, 0)' },
-      onClick: function () {},
-    }).showToast()
+    if (isHit) {
+      // 需要提示
+      Toastify({
+        text: `设置成功`,
+        duration: 3000,
+        newWindow: true,
+        close: true,
+        gravity: 'top',
+        position: 'center',
+        stopOnFocus: true,
+        style: { background: 'rgb(0, 128, 0)' },
+        onClick: function () {},
+      }).showToast()
+    }
   }
 }
 
@@ -357,6 +358,8 @@ const getStatusReply = async () => {
     const data = await getWaStatusReply()
     if (data.message) {
       botReplyStatus.value = data.message
+      wbs.botReply = data.message
+      setSalesAgent(false)
     }
   } catch (e) {
     botReplyStatus.value = 'close'
@@ -368,22 +371,28 @@ watchEffect(() => {
   wbs.salesAgent = salesAgent.value
   wbs.botReply = botReplyStatus.value
 })
-
+let intervalId: ReturnType<typeof setInterval> | undefined
 // 生命周期钩子
 onMounted(async () => {
   document.addEventListener('keydown', handleKeydown)
   // 首次立即拉取
   await getStatusReply()
   // 每隔13s轮询
-  const intervalId = setInterval(async () => {
+  intervalId = setInterval(async () => {
     await getStatusReply()
   }, 30000)
-
-  window.addEventListener('beforeunload', () => clearInterval(intervalId), { once: true })
+  // 每隔13秒轮询
+  intervalId = setInterval(async () => {
+    await getStatusReply()
+  }, 13000)
 })
 
 onUnmounted(() => {
   document.removeEventListener('keydown', handleKeydown)
+  if (intervalId) {
+    clearInterval(intervalId)
+    intervalId = undefined
+  }
   wbs.setStore()
 })
 

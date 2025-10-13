@@ -1,6 +1,6 @@
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-12  w-96">
-    <div class="max-w-4xl ">
+  <div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-12 w-96">
+    <div class="max-w-4xl">
       <div class="grid md:grid-cols-2 gap-8">
         <div class="flex flex-row items-center justify-center gap-6">
           <div
@@ -10,11 +10,10 @@
             :class="{ 'crx-tab-button-item-active': item.active }"
             @click="activeName = item.name"
           >
-            <h2 class="text-2xl font-semibold text-gray-800 mb-6">{{item.name}}</h2>
+            <h2 class="text-2xl font-semibold text-gray-800 mb-6 btn-primary">{{ item.name }}</h2>
           </div>
         </div>
-        <div v-if="activeName === '申请注册码'" class="bg-white rounded-lg  p-6">
-
+        <div v-if="activeName === '申请注册码'" class="bg-white rounded-lg p-6">
           <form @submit.prevent="applyCode" class="space-y-4">
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-2">用户名</label>
@@ -28,12 +27,12 @@
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">邮箱</label>
+              <label class="block text-sm font-medium text-gray-700 mb-2">邮箱|手机号</label>
               <input
-                v-model="applyForm.email"
-                type="email"
+                v-model="applyForm.contact"
+                :type="inputType"
                 required
-                placeholder="请输入邮箱"
+                :placeholder="inputPlaceholder"
                 class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
               />
             </div>
@@ -64,12 +63,11 @@
             </div>
           </div>
 
-          复制成功提示
+          {{resultMessage}}
           <div v-if="copySuccess" class="mt-2 text-sm text-green-600">✓ 已复制到剪贴板</div>
         </div>
 
-        <div v-else class="bg-white rounded-lg  p-6">
-
+        <div v-else class="bg-white rounded-lg p-6">
           <form @submit.prevent="activateCode" class="space-y-4">
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-2">注册码</label>
@@ -126,7 +124,8 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { postActivationCodeApply } from "../contentScript/api/activecode/activecode.ts"
 
 const popupList = ref([
   {
@@ -141,10 +140,10 @@ const popupList = ref([
   },
 ])
 const activeName = ref('申请注册码')
-
+const resultMessage = ref ('')
 const applyForm = ref({
   username: '',
-  email: '',
+  contact: '',
 })
 
 const activateForm = ref({
@@ -156,6 +155,24 @@ const copySuccess = ref(false)
 const activateMessage = ref('')
 const activateSuccess = ref(false)
 const activatedCodes = ref([])
+
+const inputPlaceholder = computed(() => {
+  return inputType.value === 'tel' ? '请输入手机号' : '请输入邮箱'
+})
+const handleInputChange = (event) => {
+  const value = event.target.value
+  // 可以根据需要添加格式验证
+  console.log('当前输入:', value, '类型:', inputType.value)
+}
+const inputType = computed(() => {
+  if (/^\d/.test(applyForm.value.contact)) {
+    return 'tel'
+  }
+  if (applyForm.value.contact.includes('@')) {
+    return 'email'
+  }
+  return 'text'
+})
 
 // 生成注册码
 const generateCode = () => {
@@ -169,13 +186,23 @@ const generateCode = () => {
 }
 
 // 申请注册码
-const applyCode = () => {
-  if (!applyForm.value.username || !applyForm.value.email) {
+const applyCode = async () => {
+  if (!applyForm.value.username || !applyForm.value.contact) {
     return
   }
-
-  generatedCode.value = generateCode()
-  copySuccess.value = false
+  const resp = await postActivationCodeApply(applyForm.value)
+  console.log(resp)
+  if (resp.data && resp.code === 200 && resp.message==="success") {
+    generatedCode.value = resp.data.code
+    copySuccess.value = false
+    resultMessage.value = `成功申请试用激活码`
+  }else{
+    generatedCode.value = resp.data.code
+    copySuccess.value = false
+    resultMessage.value = `试用激活码已申请过`
+  }
+  // generatedCode.value = generateCode()
+  // copySuccess.value = false
 }
 
 // 复制注册码

@@ -7,8 +7,6 @@ export async function observeMessageOut() {
   if (messageObserver) {
     messageObserver.disconnect()
     translationCache.clear()
-    console.log('清空翻译缓存')
-    console.log('断开之前的消息监听')
   } else {
     messageObserver = new MutationObserver(handleNewMessageOut)
   }

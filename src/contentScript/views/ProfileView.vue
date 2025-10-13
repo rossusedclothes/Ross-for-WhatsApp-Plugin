@@ -67,19 +67,19 @@
           <span class="btn-icon">🔄</span>
           刷新信息
         </button>
-<!--        <button class="action-btn secondary" @click="logout">-->
-<!--          <span class="btn-icon">🚪</span>-->
-<!--          退出登录-->
-<!--        </button>-->
+        <!--        <button class="action-btn secondary" @click="logout">-->
+        <!--          <span class="btn-icon">🚪</span>-->
+        <!--          退出登录-->
+        <!--        </button>-->
       </div>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import QRCode from 'qrcode'
-import { getQrCode, getWaQrCode, setPhoneFilter, setWaPhoneFilter } from '../api/wa'
+import { getWaQrCode, setWaPhoneFilter } from '../api/wa'
 import { wbs } from '../utils/WhatsBotStatus'
 
 async function fetchQrCode() {
@@ -111,7 +111,7 @@ async function fetchQrCode() {
 const isLoggedIn = ref(false)
 const userInfo = ref({
   name: '',
-  phone: '',
+  phone: wbs.authorization || '未设置',
   status: '',
   avatar: '',
   lastSeen: '',
@@ -127,7 +127,7 @@ const loadUserInfo = () => {
   // 暂时使用模拟数据
   userInfo.value = {
     name: '已登录',
-    phone: '+00 000 0000 0000',
+    phone: wbs.authorization,
     status: '机器人正在运行',
     avatar: '',
     lastSeen: '2分钟前',
@@ -153,19 +153,24 @@ const logout = () => {
   }
 }
 
+let intervalId: ReturnType<typeof setInterval> | undefined
+
 // 组件挂载时检查登录状态
 onMounted(async () => {
   // 首次立即拉取
   await fetchQrCode()
   // 每隔13s轮询
-  let intervalId = setInterval(async () => {
+  intervalId = setInterval(async () => {
     await fetchQrCode()
   }, 13000)
-
-  window.addEventListener('beforeunload', () => clearInterval(intervalId), { once: true })
 })
 
-
+onMounted(async () => {
+  if (intervalId) {
+    clearInterval(intervalId)
+    intervalId = undefined
+  }
+})
 </script>
 
 <style scoped>

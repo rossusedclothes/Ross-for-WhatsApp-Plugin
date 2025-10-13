@@ -1,18 +1,21 @@
 console.log('background is running')
-const GOOGLE_ORIGIN = 'www.whatsapp.com'
+const GOOGLE_ORIGIN = 'http://www.whatsapp.com'
 
+function openTargetPage(reason:any) {
+  console.log(`打开页面：${GOOGLE_ORIGIN}，原因：${reason}`);
+  chrome.tabs.create({ url: GOOGLE_ORIGIN });
+}
 
-
-
-chrome.runtime.onStartup.addListener(() => {
-  chrome.tabs.query({ url: `https://${GOOGLE_ORIGIN}/` }, (tabs) => {
-    tabs.forEach((tab) => {
-      // 切换到页面
-      chrome.tabs.reload(tab.id)
-      chrome.tabs.update(tab.id, { active: true })
-    })
-  })
-})
+chrome.runtime.onInstalled.addListener((details) => {
+  if (
+    details.reason === "install" ||
+    details.reason === "update" ||
+    details.reason === "chrome_update" ||
+    details.reason === "shared_module_update"
+  ) {
+    openTargetPage("安装或更新触发");
+  }
+});
 
 
 // chrome.runtime.onInstalled.addListener(() => {
