@@ -307,7 +307,6 @@ function closeSidebar() {
 function setAppRightPadding(value: string){
   const app = document.getElementById("app")
   if (app) {
-    console.log("===========================================================================================")
     app.style.paddingRight=value;
   }
 }

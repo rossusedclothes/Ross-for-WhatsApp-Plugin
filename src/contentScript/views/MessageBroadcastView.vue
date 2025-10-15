@@ -16,7 +16,6 @@ Facebook
 +86 423 1234 12345
 Wati Hong Kong
 "
-
           ></textarea>
         </div>
         <div>
@@ -26,6 +25,32 @@ Wati Hong Kong
             class="w-full h-24 px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             placeholder="输入要群发的消息内容..."
           ></textarea>
+        </div>
+
+        <div>
+          <div class="flex flex-row items-center justify-center">
+            <input
+              type="file"
+              ref="fileInput"
+              class="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              placeholder="选择文件..."
+              @change="handleFileChange"
+            />
+            <span v-if="selectedFile" class="text-gray-400 cursor-pointer" @click="clearFile"
+              >⛔️</span
+            >
+          </div>
+
+          <!-- 文件信息显示 -->
+          <div v-if="selectedFile" class="mt-2 text-sm">
+            <p class="text-green-400">已选择文件: {{ selectedFile.name }}</p>
+            <p class="text-gray-400">大小: {{ formatFileSize(selectedFile.size) }}</p>
+          </div>
+
+          <!-- 错误提示 -->
+          <div v-if="errorMessage" class="mt-2 text-sm text-red-400">
+            {{ errorMessage }}
+          </div>
         </div>
 
         <div>
@@ -80,7 +105,7 @@ Wati Hong Kong
 
 <script lang="ts" setup>
 import { ref } from 'vue'
-import { massSendingApi } from '../api/wa'
+import { massSendingApi, massSendingApiUpload } from '../api/wa'
 
 const phoneNumbers = ref('')
 const messageContent = ref('')
@@ -88,6 +113,71 @@ const sendInterval = ref(2)
 const sentCount = ref(0)
 const successCount = ref(0)
 const failedCount = ref(0)
+// upload
+const selectedFile = ref(null)
+const errorMessage = ref('')
+const fileInput = ref(null)
+
+// file size limit 50MB (unit: byte)
+const MAX_FILE_SIZE = 50 * 1024 * 1024
+
+// 处理文件选择
+const handleFileChange = (event: any) => {
+  // 重置错误信息
+  errorMessage.value = ''
+  selectedFile.value = null
+
+  const file = event.target.files[0]
+
+  if (!file) {
+    return
+  }
+
+  // 检查文件大小
+  if (file.size > MAX_FILE_SIZE) {
+    errorMessage.value = `文件大小不能超过 50MB，当前文件大小为 ${formatFileSize(file.size)}`
+    // 清空输入框
+    event.target.value = ''
+    return
+  }
+
+  // 文件验证通过
+  selectedFile.value = file
+  console.log('选择的文件:', file)
+
+  // 这里可以触发上传或其他操作
+  // uploadFile(file)
+}
+
+// 格式化文件大小显示
+const formatFileSize = (bytes: number) => {
+  if (bytes === 0) return '0 Bytes'
+
+  const k = 1024
+  const sizes = ['Bytes', 'KB', 'MB', 'GB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
+}
+
+// 判断是否有文件选择的函数（供外部调用）
+const hasFile = () => {
+  return !!selectedFile.value
+}
+
+// 获取选中文件的函数
+const getSelectedFile = () => {
+  return selectedFile.value
+}
+
+// 清空文件选择的函数
+const clearFile = () => {
+  selectedFile.value = null
+  errorMessage.value = ''
+  if (fileInput.value) {
+    fileInput.value.value = ''
+  }
+}
 
 async function startBroadcast() {
   console.log('开始群发消息:', messageContent.value)
@@ -102,17 +192,25 @@ async function startBroadcast() {
     alert('请输入正确的手机号码和消息内容')
     return
   }
-  const phoneList = phoneNumbers.value.split('\n')
-  const response = await massSendingApi({
-    phoneNumbers: phoneList,
-    intervals: sendInterval.value,
-    body: messageContent.value,
-  })
+  // 创建FormData对象
+  const formDataToSend = new FormData()
+  // 添加文本字段
+  formDataToSend.append('body', messageContent.value)
+  formDataToSend.append('intervals', sendInterval.value.toString())
+  const phoneList = phoneNumbers.value
+    .split(/[\n,]/)
+    .map((phone) => phone.trim())
+    .filter((phone) => phone.length > 0)
+  formDataToSend.append('phoneNumbers', JSON.stringify(phoneList))
+  // 添加文件（如果存在）
+  if (selectedFile.value) {
+    formDataToSend.append('file', selectedFile.value)
+  }
+  const response = await massSendingApiUpload(formDataToSend)
 
-  const reader = response.body?.getReader()
+  const reader:any = response.body?.getReader()
   const decoder = new TextDecoder()
   try {
-
     while (true) {
       const { done, value } = await reader.read()
       if (done) break

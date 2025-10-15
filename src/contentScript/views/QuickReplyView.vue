@@ -190,7 +190,7 @@ async function simulateTyping(element: HTMLElement, text: string) {
   element.dispatchEvent(inputEvent)
   // 根据长度计算等待时间
   await new Promise((r) => setTimeout(r, 100))
-  const sendBtn = document.querySelector('[aria-label="发送"][data-tab]') as HTMLElement
+  const sendBtn =  document.querySelector('div[aria-label="发送"][aria-expanded="false"][role="button"]') as HTMLElement
   console.log('sendBtn', sendBtn)
   if (sendBtn) {
     sendBtn.click()

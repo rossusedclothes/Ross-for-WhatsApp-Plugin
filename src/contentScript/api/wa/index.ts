@@ -137,3 +137,10 @@ export const massSendingApi = async (data: any) => {
   })
   return response
 }
+export const massSendingApiUpload = async (data: any) => {
+  const response = await fetch(`${baseUrl}/api/mass_sending`, {
+      method: 'POST',
+      body: data
+    })
+  return response
+}

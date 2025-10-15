@@ -107,22 +107,7 @@
       </div>
     </div>
 
-    <div v-if="translationResult" class="bg-white/5 rounded-lg p-6">
-      <div class="flex items-center justify-between w-full">
-        <h4 class="text-md font-semibold text-white mb-4">翻译结果</h4>
-        <h4 class="text-md font-semibold text-white mb-4">
-          <button
-            class="w-full px-4 py-2 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            @click="copyText"
-          >
-            复制
-          </button>
-        </h4>
-      </div>
-      <div class="bg-white/10 rounded-lg p-4">
-        <p class="text-white">{{ translationResult }}</p>
-      </div>
-    </div>
+
 
     <div class="bg-white/5 rounded-lg p-6">
       <h4 class="text-md font-semibold text-white mb-4">
