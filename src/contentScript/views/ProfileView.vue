@@ -20,6 +20,10 @@
           <span class="tip-text">打开手机 WhatsApp</span>
         </div>
         <div class="tip-item">
+          <span class="tip-icon">1</span>
+          <span class="tip-text">打开手机 WhatsApp</span>
+        </div>
+        <div class="tip-item">
           <span class="tip-icon">2</span>
           <span class="tip-text">点击设置 > 已连接的设备</span>
         </div>
@@ -60,6 +64,37 @@
           <span class="detail-label">最后上线</span>
           <span class="detail-value">{{ userInfo.lastSeen || '刚刚' }}</span>
         </div>
+
+        <div class="detail-item">
+          <label class="detail-label" for="work-start">上班时间</label>
+          <input
+            v-model="userInfo.workStart"
+            id="work-start"
+            class="detail-input"
+            type="time"
+            placeholder="请选择上班时间"
+          />
+        </div>
+
+        <div class="detail-item">
+          <label class="detail-label" for="work-end">下班时间</label>
+          <input
+            v-model="userInfo.workEnd"
+            id="work-end"
+            class="detail-input"
+            type="time"
+            placeholder="请选择下班时间"
+          />
+        </div>
+        <label class="py-3 detail-label" for="offline-message">离线留言</label>
+        <div class="detail-item">
+
+          <textarea
+            v-model="userInfo.offlineMessage"
+            class="w-full h-24 px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            placeholder="请输入离线留言"
+          ></textarea>
+        </div>
       </div>
 
       <div class="profile-actions">
@@ -77,44 +112,49 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import QRCode from 'qrcode'
 import { getWaQrCode, setWaPhoneFilter } from '../api/wa'
 import { wbs } from '../utils/WhatsBotStatus'
+import { ws } from '../utils/ws'
 
 async function fetchQrCode() {
-  const response: any = await getWaQrCode()
-  if (response?.status === 'ok') {
-    if (!response.data?.isLogin) {
-      QRCode.toCanvas(
-        document.getElementById('canvas'),
-        response.message,
-        { toSJISFunc: QRCode.toSJIS },
-        function (error: unknown) {
-          if (error) {
-            console.error(error)
-          } else {
-            wbs.setLogin(false)
-            console.log('success!')
-          }
-        },
-      )
-    } else {
-      wbs.setLogin(true)
-      await setWaPhoneFilter()
-    }
-  }
-  isLoggedIn.value = wbs.isLogin
+  ws.send('get_qrcode', {})
+  // const response: any = await getWaQrCode()
+  // if (response?.status === 'ok') {
+  //   if (!response.data?.isLogin) {
+  //     QRCode.toCanvas(
+  //       document.getElementById('canvas'),
+  //       response.message,
+  //       { toSJISFunc: QRCode.toSJIS },
+  //       function (error: unknown) {
+  //         if (error) {
+  //           console.error(error)
+  //         } else {
+  //           wbs.setLogin(false)
+  //           console.log('success!')
+  //         }
+  //       },
+  //     )
+  //   } else {
+  //     wbs.setLogin(true)
+  //     await setWaPhoneFilter()
+  //   }
+  // }
+  // isLoggedIn.value = wbs.isLogin
 }
 
 // 响应式数据
 const isLoggedIn = ref(false)
-const userInfo = ref({
+const userInfo = ref<any>({
   name: '',
   phone: wbs.authorization || '未设置',
   status: '',
   avatar: '',
   lastSeen: '',
+  workStart: '09:00',
+  workEnd: '18:00',
+  offlineMessage: '请稍后，我已离开',
 })
 
 // 默认头像
@@ -131,13 +171,41 @@ const loadUserInfo = () => {
     status: '机器人正在运行',
     avatar: '',
     lastSeen: '2分钟前',
+    workStart: '09:00',
+    workEnd: '18:00',
+    offlineMessage: '请稍后，我已离开',
   }
 }
 
 // 刷新用户信息
 const refreshProfile = () => {
   loadUserInfo()
-  // 这里可以添加实际的刷新逻辑
+  console.log(userInfo.value)
+}
+
+const handel_qrcode = (response: any) => {
+  const data = JSON.parse(response.value)
+  if (data?.status === 'ok') {
+    if (!data.data?.isLogin) {
+      QRCode.toCanvas(
+        document.getElementById('canvas'),
+        data.message,
+        { toSJISFunc: QRCode.toSJIS },
+        function (error: unknown) {
+          if (error) {
+            console.error(error)
+          } else {
+            wbs.setLogin(false)
+            console.log('success!')
+          }
+        },
+      )
+    } else {
+      wbs.setLogin(true)
+      setWaPhoneFilter()
+    }
+  }
+  isLoggedIn.value = wbs.isLogin
 }
 
 // 退出登录
@@ -150,6 +218,8 @@ const logout = () => {
     status: '',
     avatar: '',
     lastSeen: '',
+    workStart: '09:00',
+    workEnd: '18:00',
   }
 }
 
@@ -163,13 +233,15 @@ onMounted(async () => {
   intervalId = setInterval(async () => {
     await fetchQrCode()
   }, 13000)
+  ws.on('get_qrcode', handel_qrcode)
 })
 
-onMounted(async () => {
+onUnmounted(async () => {
   if (intervalId) {
     clearInterval(intervalId)
     intervalId = undefined
   }
+  ws.off('get_qrcode', handel_qrcode)
 })
 </script>
 

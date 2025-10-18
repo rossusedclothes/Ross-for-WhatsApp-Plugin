@@ -5,6 +5,8 @@ class WhatsBotStatus {
   salesAgent = ''
   phoneFilter = ['']
   sendTranslation =  false
+  currentPhone: string | undefined = ''
+
   translation: { [key: string]: string | boolean } = {
     translateMethod: 'GLM-4 Flash',
     sourceLanguage: 'auto',
@@ -25,6 +27,7 @@ class WhatsBotStatus {
     this.salesAgent = ''
     this.phoneFilter = ['']
     this.sendTranslation = false
+    this.currentPhone =undefined
     this.translation = {
       translateMethod: 'GLM-4 Flash',
       sourceLanguage: 'auto',
@@ -62,6 +65,7 @@ class WhatsBotStatus {
         this.phoneFilter = result.wbs.phoneFilter ?? []
         this.authorization = result.wbs.authorization ?? ''
         this.salesAgent = result.wbs.salesAgent ?? ''
+        this.currentPhone = result.wbs.currentPhone ?? undefined
         this.translation = result.wbs.translation ?? {}
       }
     })

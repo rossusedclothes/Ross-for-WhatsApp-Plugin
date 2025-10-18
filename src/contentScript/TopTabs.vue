@@ -100,8 +100,8 @@
               ]"
               @click="selectFeature(feature.key)"
             >
-                <span class="text-lg">{{ feature.icon }}</span>
-                <span>{{ feature.name }}</span>
+              <span class="text-lg">{{ feature.icon }}</span>
+              <span>{{ feature.name }}</span>
             </button>
           </div>
         </nav>
@@ -152,6 +152,7 @@ import { wbs } from './utils/WhatsBotStatus'
 import LanguageAnalysisView from './views/LanguageAnalysisView.vue'
 import Toastify from 'toastify-js'
 import FeedbackView from './views/FeedbackView.vue'
+import { ws } from './utils/ws'
 
 const emit = defineEmits<{
   (e: 'select', key: TabKey): void
@@ -273,7 +274,6 @@ function selectTab(key: TabKey, idx: number) {
   activeTab.value = key
   openSidebar()
   emit('select', key)
-
 }
 
 async function switchRobotReply() {
@@ -296,18 +296,18 @@ function getCurrentFeature() {
 
 function openSidebar() {
   sidebarOpened.value = true
-  setAppRightPadding("35rem")
+  setAppRightPadding('35rem')
 }
 
 function closeSidebar() {
   sidebarOpened.value = false
-  setAppRightPadding("0")
+  setAppRightPadding('0')
 }
 
-function setAppRightPadding(value: string){
-  const app = document.getElementById("app")
+function setAppRightPadding(value: string) {
+  const app = document.getElementById('app')
   if (app) {
-    app.style.paddingRight=value;
+    app.style.paddingRight = value
   }
 }
 
@@ -363,14 +363,12 @@ const setAdvertisement = async () => {
   })
 }
 
-const getStatusReply = async () => {
+const getStatusReply = (response: any) => {
   try {
-    const data = await getWaStatusReply()
-    if (data.message) {
-      botReplyStatus.value = data.message
-      wbs.botReply = data.message
-      setSalesAgent(false)
-    }
+    const data = JSON.parse(response.value)
+    botReplyStatus.value = data.data
+    wbs.botReply = data.data
+    setSalesAgent(false)
   } catch (e) {
     botReplyStatus.value = 'close'
   }
@@ -385,16 +383,14 @@ let intervalId: ReturnType<typeof setInterval> | undefined
 // 生命周期钩子
 onMounted(async () => {
   document.addEventListener('keydown', handleKeydown)
+  ws.on('switch_ai_reply', getStatusReply)
   // 首次立即拉取
-  await getStatusReply()
+  // await getStatusReply()
+  ws.send('ai_reply', {})
   // 每隔13s轮询
   intervalId = setInterval(async () => {
-    await getStatusReply()
+    ws.send('ai_reply', {})
   }, 30000)
-  // 每隔13秒轮询
-  intervalId = setInterval(async () => {
-    await getStatusReply()
-  }, 13000)
 })
 
 onUnmounted(() => {
@@ -404,6 +400,8 @@ onUnmounted(() => {
     intervalId = undefined
   }
   wbs.setStore()
+
+  ws.off('ai_reply', getStatusReply)
 })
 
 // 暴露方法给父组件使用

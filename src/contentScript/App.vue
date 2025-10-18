@@ -20,6 +20,8 @@ import TopTabs from './TopTabs.vue'
 import Popup from './componses/Popup.vue'
 import { wbs } from './utils/WhatsBotStatus'
 import QuestionAnswer from './componses/QuestionAnswer.vue'
+import { ws } from './utils/ws'
+import Toastify from 'toastify-js'
 
 const activeTab = ref<'overview' | 'contacts' | 'automation' | 'settings'>('overview')
 const popupRef = ref<InstanceType<typeof Popup> | null>(null)
@@ -57,9 +59,42 @@ function handleCancel() {
   }
 }
 
-onMounted(async () => {
+function listenerReply(response: any) {
+  console.log(response)
+  const data = JSON.parse(response.value)
+  if (data && data.status===200){
+    Toastify({
+      text: `${data.message}`,
+      duration: -1,
+      newWindow: true,
+      close: true,
+      gravity: 'top', // `top` or `bottom`
+      position: 'center', // `left`, `center` or `right`
+      stopOnFocus: true, // Prevents dismissing of toast on hover
+      style: {
+        background: '#4faf47',
+      },
+      onClick: function () {},
+    }).showToast()
 
-
+  }else{
+    Toastify({
+      text: `${data.message}`,
+      duration: -1,
+      newWindow: true,
+      close: true,
+      gravity: 'top', // `top` or `bottom`
+      position: 'center', // `left`, `center` or `right`
+      stopOnFocus: true, // Prevents dismissing of toast on hover
+      style: {
+        background: 'darkred',
+      },
+      onClick: function () {},
+    }).showToast()
+  }
+}
+onMounted(() => {
+  ws.on('reply', listenerReply)
 })
 
 onUnmounted(() => {

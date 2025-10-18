@@ -1,12 +1,14 @@
-import { createApp } from 'vue'
+import { createApp, onMounted } from 'vue'
 import App from './App.vue'
 import '../index.css'
 import "toastify-js/src/toastify.css"
 import { wbs } from './utils/WhatsBotStatus'
 import { setPhoneFilter } from './api/wa'
 import { observeMessageOut } from './translate'
+import { ws } from './utils/ws'
 
 console.info('contentScript is running')
+ws.connect('ws://127.0.0.1:8000/api/ws')
 
 // 等待WhatsApp主界面加载完成
 function waitForWhatsAppMainPage(): Promise<void> {
@@ -94,9 +96,23 @@ function onReady(callback: () => void): void {
 }
 
 onReady(initialize)
+
+
 function observeChatList() {
+
   /**
-  const chatList = document.querySelector("div[aria-label='聊天列表']")
+   * 获取当前聊天手机号码或者昵称
+   * */
+  const  currentPhone = document.querySelector('div[tabindex="0"][data-tab="6"] span[dir="auto"][style="min-height: 0px;"]') as HTMLElement
+  if (currentPhone) {
+    wbs.currentPhone = currentPhone.innerText
+    console.log('当前手机号码：',wbs.currentPhone)
+  }
+
+
+  /**
+   * 【监听聊天列表】
+   * const chatList = document.querySelector("div[aria-label='聊天列表']")
    */
   const chatList = document.querySelector("div[aria-label='聊天列表']")
   if (chatList) {
