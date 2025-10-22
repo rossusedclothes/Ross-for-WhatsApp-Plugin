@@ -165,7 +165,7 @@ function observeChatList() {
     console.log('聊天头：', headerList?.innerText)
     // headerList.insertAdjacentHTML('beforeend', '<div class="x1n2onr6 x9f619 x78zum5 x6s0dn4 xh8yej3 x7j6532 x1j6awrg x1te75w5 x1iygr5g x4eaejv xcock1l xl9llhp x1qj619r x1r9ni5o xvkby78 x42zw1d x889kno x1a8lsjc xf7d)kf xv54qhq x1s928wv x1h1zc6f x150wa6m xstzfhl x11iowje">自定义dom</div>');
   }
-  setTimeout(observeChatList, 3000)
+  setTimeout(observeChatList, 1500)
 }
 
 const updateChatListButtons = () => {
@@ -246,17 +246,21 @@ document.addEventListener(
         const phone_number = texts[1]
         const isInFilter = wbs.phoneFilter.some((number) => number === phone_number)
         if (isInFilter) {
+          wbs.phoneFilter = wbs.phoneFilter.filter((number) => number !== phone_number)
           setPhoneFilter().then((res) => {
             if (res) {
-              wbs.phoneFilter = wbs.phoneFilter.filter((number) => number !== phone_number)
+              // 移除
+              // wbs.phoneFilter = wbs.phoneFilter.filter((number) => number !== phone_number)
               target.style.backgroundColor = 'darkred'
               target.innerText = 'close 🤖'
             }
           })
         } else {
+          // 添加
+          wbs.addFilterPhone(phone_number)
           setPhoneFilter().then((res) => {
             if (res) {
-              wbs.addFilterPhone(phone_number)
+              // wbs.addFilterPhone(phone_number)
               setPhoneFilter()
               target.style.backgroundColor = '#3cd2cd'
               target.innerText = 'open 🤖'

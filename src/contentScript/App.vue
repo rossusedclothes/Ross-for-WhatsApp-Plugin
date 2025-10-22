@@ -22,6 +22,7 @@ import { wbs } from './utils/WhatsBotStatus'
 import QuestionAnswer from './componses/QuestionAnswer.vue'
 import { ws } from './utils/ws'
 import Toastify from 'toastify-js'
+import { copyToClipboard } from './utils/common'
 
 const activeTab = ref<'overview' | 'contacts' | 'automation' | 'settings'>('overview')
 const popupRef = ref<InstanceType<typeof Popup> | null>(null)
@@ -62,6 +63,7 @@ function handleCancel() {
 function listenerReply(response: any) {
   console.log(response)
   const data = JSON.parse(response.value)
+  console.log( data)
   if (data && data.status===200){
     Toastify({
       text: `${data.message}`,
@@ -74,7 +76,9 @@ function listenerReply(response: any) {
       style: {
         background: '#4faf47',
       },
-      onClick: function () {},
+      onClick: function () {
+        copyToClipboard(data.data.user_id)
+      },
     }).showToast()
 
   }else{

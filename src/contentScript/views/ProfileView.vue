@@ -36,6 +36,11 @@
 
     <!-- 已登录状态 - 显示个人信息 -->
     <div v-else class="profile-section">
+      <div class="flex flex-row justify-center items-center pb-2">
+<!--        <button class="btn btn-primary gap-2" @click="closeAutomationBrowser">-->
+<!--          关闭自动化浏览器(暂不可用)-->
+<!--        </button>-->
+      </div>
       <div class="profile-header">
         <div class="profile-avatar">
           <img :src="userInfo.avatar || defaultAvatar" :alt="userInfo.name" class="avatar-img" />
@@ -88,7 +93,6 @@
         </div>
         <label class="py-3 detail-label" for="offline-message">离线留言</label>
         <div class="detail-item">
-
           <textarea
             v-model="userInfo.offlineMessage"
             class="w-full h-24 px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -114,9 +118,10 @@
 <script lang="ts" setup>
 import { onMounted, onUnmounted, ref } from 'vue'
 import QRCode from 'qrcode'
-import { getWaQrCode, setWaPhoneFilter } from '../api/wa'
+import { setOfflineMessage, setWaPhoneFilter } from '../api/wa'
 import { wbs } from '../utils/WhatsBotStatus'
 import { ws } from '../utils/ws'
+import Toastify from 'toastify-js'
 
 async function fetchQrCode() {
   ws.send('get_qrcode', {})
@@ -164,17 +169,34 @@ const defaultAvatar =
 // 加载用户信息
 const loadUserInfo = () => {
   // 这里应该从实际的数据源加载用户信息
-  // 暂时使用模拟数据
-  userInfo.value = {
-    name: '已登录',
-    phone: wbs.authorization,
-    status: '机器人正在运行',
-    avatar: '',
-    lastSeen: '2分钟前',
-    workStart: '09:00',
-    workEnd: '18:00',
-    offlineMessage: '请稍后，我已离开',
-  }
+  chrome.storage.local.set({ userinfo: userInfo.value })
+  chrome.storage.local.get(['userinfo']).then((data) => {
+    if (data.userinfo) {
+      userInfo.value = data.userinfo
+    }
+  })
+  //   发送服务器离线留言
+  setOfflineMessage({
+    message: userInfo.value.offlineMessage,
+  }).then((res) => {
+    if (res.status === 'ok') {
+      Toastify({
+        text: '设置成功',
+        duration: 3000,
+        gravity: 'top',
+        position: 'center',
+        style: { background: 'linear-gradient(to right, #00b09b, #96c93d)' },
+      }).showToast()
+    } else {
+      Toastify({
+        text: '设置失败,请检查机器人是否开启',
+        duration: 3000,
+        gravity: 'top',
+        position: 'center',
+        style: { background: 'linear-gradient(to right, #ff0000, #ff0000)' },
+      }).showToast()
+    }
+  })
 }
 
 // 刷新用户信息
@@ -227,6 +249,13 @@ let intervalId: ReturnType<typeof setInterval> | undefined
 
 // 组件挂载时检查登录状态
 onMounted(async () => {
+  chrome.storage.local.get(['userinfo']).then((data) => {
+    if (data.userinfo) {
+      userInfo.value = data.userinfo
+      setOfflineMessage({ message: userInfo.value.offlineMessage })
+    }
+  })
+
   // 首次立即拉取
   await fetchQrCode()
   // 每隔13s轮询
@@ -236,7 +265,13 @@ onMounted(async () => {
   ws.on('get_qrcode', handel_qrcode)
 })
 
+const closeAutomationBrowser = async () => {
+
+}
+
 onUnmounted(async () => {
+  await chrome.storage.local.set({ userinfo: userInfo.value })
+
   if (intervalId) {
     clearInterval(intervalId)
     intervalId = undefined

@@ -1,7 +1,7 @@
 {
   "name": "ross-for-whatsapp",
   "displayName": "ross-for-whatsapp",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "author": "rossboss",
   "description": "这是一个ross-for-whatsapp的chrome插件，主要用来辅助聊天",
   "type": "module",

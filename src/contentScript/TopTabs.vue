@@ -1,5 +1,5 @@
 <template>
-  <div class="h-full">
+  <div class="max-h-96">
     <!-- 顶部标签栏 -->
     <div
       id="crx-injected-top-tabs"
@@ -35,7 +35,28 @@
           停止投流
         </button>
       </div>
+
       <div class="flex gap-2 flex-row items-center justify-center">
+        <div>
+          <!--          在线状态-->
+          <button
+            v-if="onlineStatus === 'online'"
+            class="crx-tab-button h-[26px] px-2.5 rounded-md border border-white/10 bg-white/10 text-xs transition-all duration-150 hover:bg-white/20"
+            style="background-color: green"
+            @click="switchOnline('online')"
+          >
+            Online
+          </button>
+          <button
+            v-else
+            class="crx-tab-button h-[26px] px-2.5 rounded-md border border-white/10 bg-white/10 text-xs transition-all duration-150 hover:bg-white/20"
+            style="background-color: red"
+            @click="switchOnline('offline')"
+          >
+            Offline
+          </button>
+        </div>
+
         <button
           v-if="botReplyStatus === 'close'"
           @click="switchRobotReply"
@@ -78,7 +99,7 @@
         'fixed top-10 right-0    flex bg-[#111b21] text-[#e9edef] z-[2147483647] shadow-xl transform transition-transform duration-300 ease-in-out',
         sidebarOpened ? 'translate-x-0' : 'translate-x-full',
       ]"
-      style="width: 35rem"
+      style="width: 35rem;height: 100%;"
     >
       <!-- 侧边栏导航 -->
       <div class="bg-[#0f1419] border-r border-white/10 flex flex-col" style="width: 150px">
@@ -146,12 +167,12 @@ import MessageBroadcastView from './views/MessageBroadcastView.vue'
 import TranslationView from './views/TranslationView.vue'
 import QuickReplyView from './views/QuickReplyView.vue'
 import ProfileView from './views/ProfileView.vue'
-import QuestionAnswerView from './views/QuestionAnswerView.vue'
-import { getAdvertisement, getWaStatusReply, putWaAdvertisement, switchAIReply } from './api/wa'
-import { wbs } from './utils/WhatsBotStatus'
-import LanguageAnalysisView from './views/LanguageAnalysisView.vue'
-import Toastify from 'toastify-js'
 import FeedbackView from './views/FeedbackView.vue'
+import FilterCustomers from './views/FilterCustomers.vue'
+import { getAdvertisement, putWaAdvertisement, switchAIReply, switchOnlineStatus } from './api/wa'
+import { wbs } from './utils/WhatsBotStatus'
+import Toastify from 'toastify-js'
+import RoBotLog from './views/RoBotLog.vue'
 import { ws } from './utils/ws'
 
 const emit = defineEmits<{
@@ -242,12 +263,26 @@ const features = [
     component: FeedbackView,
   },
   {
-    key: 'language-analysis',
-    name: '用语分析（开发中）',
+    key: 'filterCustomers',
+    name: '过滤客户',
     icon: '📊',
-    description: '分析聊天用语和情感',
-    component: LanguageAnalysisView,
+    description: '过滤客户',
+    component: FilterCustomers,
   },
+  {
+    key: 'robot-log',
+    name: '执行日志',
+    icon: '🕵️‍♂️',
+    description: '执行日志',
+    component: RoBotLog,
+  },
+  // {
+  //   key: 'language-analysis',
+  //   name: '用语分析（开发中）',
+  //   icon: '📊',
+  //   description: '分析聊天用语和情感',
+  //   component: LanguageAnalysisView,
+  // },
   // {
   //   key: 'customer-tags',
   //   name: '客户标签',
@@ -262,7 +297,7 @@ const sidebarOpened = ref(false)
 const activeTab = ref<TabKey>('overview')
 const activeFeature = ref('message-broadcast')
 const botReplyStatus = ref(wbs.botReply ?? 'open')
-
+const onlineStatus = ref('online')
 // 根据 activeFeature 计算当前组件
 const currentView = computed(() => {
   const feature = features.find((f) => f.key === activeFeature.value)
@@ -274,6 +309,15 @@ function selectTab(key: TabKey, idx: number) {
   activeTab.value = key
   openSidebar()
   emit('select', key)
+}
+
+async function switchOnline(status: string) {
+  const data = await switchOnlineStatus({ status: status })
+  if (data.message === 'online') {
+    onlineStatus.value = 'offline'
+  } else if (data.message === 'offline') {
+    onlineStatus.value = 'online'
+  }
 }
 
 async function switchRobotReply() {
@@ -370,6 +414,7 @@ const getStatusReply = (response: any) => {
     wbs.botReply = data.data
     setSalesAgent(false)
   } catch (e) {
+    console.log(e)
     botReplyStatus.value = 'close'
   }
 }
@@ -383,6 +428,7 @@ let intervalId: ReturnType<typeof setInterval> | undefined
 // 生命周期钩子
 onMounted(async () => {
   document.addEventListener('keydown', handleKeydown)
+  switchOnline(wbs.salesStatus) // 获取当前状态
   ws.on('switch_ai_reply', getStatusReply)
   // 首次立即拉取
   // await getStatusReply()

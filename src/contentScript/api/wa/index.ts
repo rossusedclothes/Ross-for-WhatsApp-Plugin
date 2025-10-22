@@ -4,7 +4,6 @@ import { request } from '../../utils/request'
 const url = 'http://127.0.0.1:8000/api'
 const baseUrl = 'http://127.0.0.1:8000'
 
-
 // 优化版本
 export async function getWaQrCode() {
   return await request.get(`${url}/qrcode`)
@@ -20,10 +19,18 @@ export async function waSwitchAIReply() {
   return await request.get(`${url}/switch/ai_reply`)
 }
 
+export async function switchOnlineStatus(param: any) {
+  return await request.get(`${url}/switch/online`, param)
+}
+
+// setOfflineMessage
+export async function setOfflineMessage(data: any) {
+  return await request.post(`${url}/offline/message`, data)
+}
+
 export async function getWaStatusReply() {
   return await request.get(`${url}/status/ai_reply`)
 }
-
 
 export async function postWaAdvertisement() {
   return await request.post(`${url}/advertisement`, {
@@ -38,6 +45,11 @@ export async function putWaAdvertisement(params: any) {
 
 export async function postFeedback(params: any) {
   return await request.post(`${url}/feedback`, params)
+}
+
+
+export async function setFilterPhone(data: any) {
+  return await request.post(`${url}/filter/phone`, data)
 }
 
 // ================================
@@ -64,6 +76,7 @@ export async function getQrCode() {
     return { status: 'error', message: 'request_failed', error: String(error) }
   }
 }
+
 // /api/switch/ai_reply
 export async function switchAIReply(): Promise<any> {
   try {
@@ -139,8 +152,8 @@ export const massSendingApi = async (data: any) => {
 }
 export const massSendingApiUpload = async (data: any) => {
   const response = await fetch(`${baseUrl}/api/mass_sending`, {
-      method: 'POST',
-      body: data
-    })
+    method: 'POST',
+    body: data,
+  })
   return response
 }
