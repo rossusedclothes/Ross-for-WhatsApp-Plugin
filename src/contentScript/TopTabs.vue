@@ -315,8 +315,10 @@ async function switchOnline(status: string) {
   const data = await switchOnlineStatus({ status: status })
   if (data.message === 'online') {
     onlineStatus.value = 'offline'
+    wbs.salesStatus = 'offline'
   } else if (data.message === 'offline') {
     onlineStatus.value = 'online'
+    wbs.salesStatus = 'online'
   }
 }
 

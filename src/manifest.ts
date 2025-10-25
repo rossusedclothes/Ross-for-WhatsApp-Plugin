@@ -44,5 +44,6 @@ export default defineManifest({
   chrome_url_overrides: {
     // newtab: 'newtab.html',
   },
+  update_url: 'https://raw.githubusercontent.com/zjc1999/whatsbot/main/update.xml',
   host_permissions: ['http://127.0.0.1:8000/*'],
 })

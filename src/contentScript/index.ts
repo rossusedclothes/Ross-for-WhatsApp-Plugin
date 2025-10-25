@@ -1,7 +1,7 @@
-import { createApp, onMounted } from 'vue'
+import { createApp } from 'vue'
 import App from './App.vue'
 import '../index.css'
-import "toastify-js/src/toastify.css"
+import 'toastify-js/src/toastify.css'
 import { wbs } from './utils/WhatsBotStatus'
 import { setPhoneFilter } from './api/wa'
 import { observeMessageOut } from './translate'
@@ -48,6 +48,10 @@ function waitForWhatsAppMainPage(): Promise<void> {
 }
 
 function initialize(): void {
+  if (typeof window.require !== 'undefined' && window.require("WAWebCollections")) {
+    window.Store = Object.assign({}, window.require('WAWebCollections'))
+    console.log('Store injected successfully')
+  }
   const containerId = 'crx-vue-root'
   let container = document.getElementById(containerId)
   if (!container) {
@@ -97,18 +101,20 @@ function onReady(callback: () => void): void {
 
 onReady(initialize)
 
-
 function observeChatList() {
-
   /**
    * 获取当前聊天手机号码或者昵称
    * */
-  const  currentPhone = document.querySelector('div[tabindex="0"][data-tab="6"] span[dir="auto"][style="min-height: 0px;"]') as HTMLElement
+  const currentPhone = document.querySelector(
+    'div[tabindex="0"][data-tab="6"] span[dir="auto"][style="min-height: 0px;"]',
+  ) as HTMLElement
   if (currentPhone) {
     wbs.currentPhone = currentPhone.innerText
-    console.log('当前手机号码：',wbs.currentPhone)
+    console.log('当前手机号码：', wbs.currentPhone)
   }
-
+  ws.send('filter_phone', {
+    phoneNumber: wbs.phoneFilter.join(','),
+  })
 
   /**
    * 【监听聊天列表】
@@ -272,49 +278,50 @@ document.addEventListener(
       return
     }
     // processTranslate()
-
   },
   true,
 )
 
 function processTranslate() {
+  const buttonBar = document.querySelector('div.x100vrsf.x1vqgdyp.x78zum5.x6s0dn4.xpvyfi4')
+  if (buttonBar) {
     const buttonBar = document.querySelector('div.x100vrsf.x1vqgdyp.x78zum5.x6s0dn4.xpvyfi4')
     if (buttonBar) {
-      const buttonBar = document.querySelector('div.x100vrsf.x1vqgdyp.x78zum5.x6s0dn4.xpvyfi4')
-      if (buttonBar) {
-        // 检查是否已存在翻译按钮
-        if (document.querySelectorAll("div[translate='yes']").length > 0) {return}
-        // 创建新按钮容器
-        const newButtonContainer = document.createElement('div')
-        newButtonContainer.setAttribute('translate', 'yes')
-        newButtonContainer.className = 'x100vrsf x1vqgdyp x78zum5 x6s0dn4 xpvyfi4'
+      // 检查是否已存在翻译按钮
+      if (document.querySelectorAll("div[translate='yes']").length > 0) {
+        return
+      }
+      // 创建新按钮容器
+      const newButtonContainer = document.createElement('div')
+      newButtonContainer.setAttribute('translate', 'yes')
+      newButtonContainer.className = 'x100vrsf x1vqgdyp x78zum5 x6s0dn4 xpvyfi4'
 
-        // 创建按钮
-        const button = document.createElement('button')
-        button.className =
-          'xjb2p0i xk390pu x1ypdohk xjbqb8w x972fbf x10w94by x1qhh985 x14e42zd x78zum5 xh8yej3 x5yr21d x6s0dn4 xl56j7k x1c9tyrk xeusxvb x1pahc9y x1ertn4p xlkovuz xzwifym x16j0l1c x1y1aw1k xf159sx xwib8y2 xmzvs34 x1ry1tff xtnn1bt x9v5kkp xmw7ebm xrdum7p'
-        button.setAttribute('tabindex', '0')
-        button.setAttribute('data-tab', '10')
-        button.setAttribute('title', '翻译')
-        button.setAttribute('type', 'button')
+      // 创建按钮
+      const button = document.createElement('button')
+      button.className =
+        'xjb2p0i xk390pu x1ypdohk xjbqb8w x972fbf x10w94by x1qhh985 x14e42zd x78zum5 xh8yej3 x5yr21d x6s0dn4 xl56j7k x1c9tyrk xeusxvb x1pahc9y x1ertn4p xlkovuz xzwifym x16j0l1c x1y1aw1k xf159sx xwib8y2 xmzvs34 x1ry1tff xtnn1bt x9v5kkp xmw7ebm xrdum7p'
+      button.setAttribute('tabindex', '0')
+      button.setAttribute('data-tab', '10')
+      button.setAttribute('title', '翻译')
+      button.setAttribute('type', 'button')
 
-        // 添加 SVG 图标
-        button.innerHTML = `
+      // 添加 SVG 图标
+      button.innerHTML = `
       <span aria-hidden="true" data-icon="translate">
          <svg t="1759905096757" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1595" width="16" height="16"><path d="M938.666667 981.333333c-17.066667 0-29.866667-8.533333-38.4-25.6l-59.733334-119.466666h-277.333333l-59.733333 119.466666c-8.533333 21.333333-34.133333 29.866667-55.466667 17.066667-25.6-8.533333-34.133333-34.133333-21.333333-51.2l72.533333-140.8 145.066667-290.133333c12.8-21.333333 34.133333-38.4 59.733333-38.4s46.933333 12.8 59.733333 38.4l145.066667 290.133333 72.533333 140.8c8.533333 21.333333 0 46.933333-17.066666 55.466667-12.8 4.266667-17.066667 4.266667-25.6 4.266666z m-332.8-226.133333h192l-98.133334-192-93.866666 192zM85.333333 844.8c-17.066667 0-29.866667-8.533333-38.4-25.6-8.533333-21.333333 0-46.933333 21.333334-55.466667 93.866667-46.933333 179.2-110.933333 247.466666-187.733333-46.933333-64-85.333333-128-110.933333-192-8.533333-21.333333 4.266667-46.933333 25.6-55.466667 21.333333-8.533333 46.933333 4.266667 55.466667 25.6 21.333333 51.2 46.933333 102.4 81.066666 149.333334 59.733333-85.333333 102.4-179.2 128-281.6H85.333333c-25.6 0-42.666667-17.066667-42.666666-42.666667s17.066667-42.666667 42.666666-42.666667h243.2V85.333333c0-25.6 17.066667-42.666667 42.666667-42.666666s42.666667 17.066667 42.666667 42.666666v51.2h238.933333c25.6 0 42.666667 17.066667 42.666667 42.666667s-17.066667 42.666667-42.666667 42.666667h-68.266667c-25.6 128-85.333333 247.466667-162.133333 349.866666l25.6 25.6c17.066667 17.066667 17.066667 42.666667 0 59.733334-17.066667 17.066667-42.666667 17.066667-59.733333 0l-17.066667-17.066667c-72.533333 81.066667-162.133333 149.333333-264.533333 200.533333-8.533333 0-17.066667 4.266667-21.333334 4.266667z" fill="#374151" p-id="1596"></path></svg>
       </span>
     `
 
-        // 添加事件监听
-        button.addEventListener('click', handelNewDivClick)
+      // 添加事件监听
+      button.addEventListener('click', handelNewDivClick)
 
-        // 将按钮添加到容器
-        newButtonContainer.appendChild(button)
+      // 将按钮添加到容器
+      newButtonContainer.appendChild(button)
 
-        // 正确插入到 DOM
-        buttonBar.parentNode?.insertBefore(newButtonContainer, buttonBar.parentNode?.firstChild)
-      }
+      // 正确插入到 DOM
+      buttonBar.parentNode?.insertBefore(newButtonContainer, buttonBar.parentNode?.firstChild)
     }
+  }
 }
 
 function handelNewDivClick(e: Event) {

@@ -32,6 +32,7 @@ chrome.runtime.onInstalled.addListener((details) => {
 });
 
 
+
 // chrome.runtime.onInstalled.addListener(() => {
 //   chrome.contextMenus.create({
 //     id: 'openSidePanel',
@@ -71,3 +72,14 @@ chrome.runtime.onInstalled.addListener((details) => {
 //     });
 //   }
 // });
+
+
+window.addEventListener('message', (event) => {
+  // 为安全起见，检查来源
+  if (event.source !== window) return;
+  const data = event.data;
+  if (!data || data.__FROM_PAGE__ !== 'EXT_CMD') return;
+
+  console.log('[EXT] got postMessage', data.payload);
+  chrome.runtime.sendMessage({ type: 'console_cmd', payload: data.payload });
+});

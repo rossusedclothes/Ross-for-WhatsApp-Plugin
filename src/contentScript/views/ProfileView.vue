@@ -159,7 +159,7 @@ const userInfo = ref<any>({
   lastSeen: '',
   workStart: '09:00',
   workEnd: '18:00',
-  offlineMessage: '请稍后，我已离开',
+  offlineMessage: '',
 })
 
 // 默认头像

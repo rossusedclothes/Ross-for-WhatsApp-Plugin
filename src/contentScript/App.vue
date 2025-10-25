@@ -63,8 +63,8 @@ function handleCancel() {
 function listenerReply(response: any) {
   console.log(response)
   const data = JSON.parse(response.value)
-  console.log( data)
-  if (data && data.status===200){
+  console.log(data)
+  if (data && data.status === 200) {
     Toastify({
       text: `${data.message}`,
       duration: -1,
@@ -80,8 +80,7 @@ function listenerReply(response: any) {
         copyToClipboard(data.data.user_id)
       },
     }).showToast()
-
-  }else{
+  } else {
     Toastify({
       text: `${data.message}`,
       duration: -1,
@@ -99,9 +98,11 @@ function listenerReply(response: any) {
 }
 onMounted(() => {
   ws.on('reply', listenerReply)
+
 })
 
 onUnmounted(() => {
+  ws.off('reply', listenerReply)
   wbs.setStore()
 })
 </script>

@@ -64,7 +64,7 @@ class WhatsBotStatus {
       if (result.wbs) {
         this.isLogin = result.wbs.isLogin ?? false
         this.botReply = result.wbs.botReply ?? 'open'
-        this.phoneFilter = result.wbs.phoneFilter ?? []
+        this.phoneFilter = Object.values(result.wbs.phoneFilter) ?? []
         this.authorization = result.wbs.authorization ?? ''
         this.salesAgent = result.wbs.salesAgent ?? ''
         this.currentPhone = result.wbs.currentPhone ?? undefined
