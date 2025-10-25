@@ -9,11 +9,8 @@ export async function getWaQrCode() {
   return await request.get(`${url}/qrcode`)
 }
 
-export async function setWaPhoneFilter() {
-  return await request.post(`${url}/filter/phone`, {
-    phoneNumbers: wbs.phoneFilter.join(','),
-  })
-}
+export async function setWaPhoneFilter(param:any) {
+  return await request.get(`${url}/filter/phone/${param}`) }
 
 export async function waSwitchAIReply() {
   return await request.get(`${url}/switch/ai_reply`)
@@ -90,30 +87,6 @@ export async function switchAIReply(): Promise<any> {
     return await response.json()
   } catch (error) {
     console.log(error)
-  }
-}
-
-// /api/filter/phone
-export async function setPhoneFilter() {
-  try {
-    const response = await fetch(`${baseUrl}/api/filter/phone`, {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json',
-      },
-      body: JSON.stringify({
-        phoneNumbers: wbs.phoneFilter.join(','),
-      }),
-    })
-    if (!response.ok) {
-      console.error('Failed to set phone filter\n' + response.status + '' + response.statusText)
-      throw new Error('Failed to set phone filter ' + response.status)
-    }
-    await response.json()
-    return true
-  } catch (error) {
-    console.error('Setup failed: Please check if the robot is started error: \t' + error)
-    return false
   }
 }
 

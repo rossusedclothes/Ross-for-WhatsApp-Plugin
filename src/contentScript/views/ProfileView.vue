@@ -118,35 +118,13 @@
 <script lang="ts" setup>
 import { onMounted, onUnmounted, ref } from 'vue'
 import QRCode from 'qrcode'
-import { setOfflineMessage, setWaPhoneFilter } from '../api/wa'
+import { setOfflineMessage } from '../api/wa'
 import { wbs } from '../utils/WhatsBotStatus'
 import { ws } from '../utils/ws'
 import Toastify from 'toastify-js'
 
 async function fetchQrCode() {
   ws.send('get_qrcode', {})
-  // const response: any = await getWaQrCode()
-  // if (response?.status === 'ok') {
-  //   if (!response.data?.isLogin) {
-  //     QRCode.toCanvas(
-  //       document.getElementById('canvas'),
-  //       response.message,
-  //       { toSJISFunc: QRCode.toSJIS },
-  //       function (error: unknown) {
-  //         if (error) {
-  //           console.error(error)
-  //         } else {
-  //           wbs.setLogin(false)
-  //           console.log('success!')
-  //         }
-  //       },
-  //     )
-  //   } else {
-  //     wbs.setLogin(true)
-  //     await setWaPhoneFilter()
-  //   }
-  // }
-  // isLoggedIn.value = wbs.isLogin
 }
 
 // 响应式数据
@@ -224,7 +202,6 @@ const handel_qrcode = (response: any) => {
       )
     } else {
       wbs.setLogin(true)
-      setWaPhoneFilter()
     }
   }
   isLoggedIn.value = wbs.isLogin

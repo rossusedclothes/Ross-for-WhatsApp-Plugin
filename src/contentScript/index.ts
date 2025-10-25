@@ -3,7 +3,7 @@ import App from './App.vue'
 import '../index.css'
 import 'toastify-js/src/toastify.css'
 import { wbs } from './utils/WhatsBotStatus'
-import { setPhoneFilter } from './api/wa'
+import { setWaPhoneFilter } from './api/wa'
 import { observeMessageOut } from './translate'
 import { ws } from './utils/ws'
 
@@ -48,10 +48,6 @@ function waitForWhatsAppMainPage(): Promise<void> {
 }
 
 function initialize(): void {
-  if (typeof window.require !== 'undefined' && window.require("WAWebCollections")) {
-    window.Store = Object.assign({}, window.require('WAWebCollections'))
-    console.log('Store injected successfully')
-  }
   const containerId = 'crx-vue-root'
   let container = document.getElementById(containerId)
   if (!container) {
@@ -253,10 +249,8 @@ document.addEventListener(
         const isInFilter = wbs.phoneFilter.some((number) => number === phone_number)
         if (isInFilter) {
           wbs.phoneFilter = wbs.phoneFilter.filter((number) => number !== phone_number)
-          setPhoneFilter().then((res) => {
+          setWaPhoneFilter(phone_number).then((res) => {
             if (res) {
-              // 移除
-              // wbs.phoneFilter = wbs.phoneFilter.filter((number) => number !== phone_number)
               target.style.backgroundColor = 'darkred'
               target.innerText = 'close 🤖'
             }
@@ -264,10 +258,9 @@ document.addEventListener(
         } else {
           // 添加
           wbs.addFilterPhone(phone_number)
-          setPhoneFilter().then((res) => {
+          setWaPhoneFilter(phone_number).then((res) => {
             if (res) {
               // wbs.addFilterPhone(phone_number)
-              setPhoneFilter()
               target.style.backgroundColor = '#3cd2cd'
               target.innerText = 'open 🤖'
             }
