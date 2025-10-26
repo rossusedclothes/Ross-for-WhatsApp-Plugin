@@ -9,8 +9,9 @@ export async function getWaQrCode() {
   return await request.get(`${url}/qrcode`)
 }
 
-export async function setWaPhoneFilter(param:any) {
-  return await request.get(`${url}/filter/phone/${param}`) }
+export async function setWaPhoneFilter(param: any, status: any) {
+  return await request.get(`${url}/filter/${param}/${status}`)
+}
 
 export async function waSwitchAIReply() {
   return await request.get(`${url}/switch/ai_reply`)
@@ -43,7 +44,6 @@ export async function putWaAdvertisement(params: any) {
 export async function postFeedback(params: any) {
   return await request.post(`${url}/feedback`, params)
 }
-
 
 export async function setFilterPhone(data: any) {
   return await request.post(`${url}/filter/phone`, data)

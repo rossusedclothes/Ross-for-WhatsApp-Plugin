@@ -9,7 +9,7 @@
           <div class="flex space-x-2">
             <select
               v-model="categoryActive"
-              class="w-32 px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              class="bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             >
               <option v-for="category in categories" :key="category.value" :value="category.value">
                 {{ category.label }}
@@ -18,7 +18,7 @@
             <input
               v-model="newQuickReply"
               type="text"
-              class="flex-1 px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              class="w-32 flex-1 px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               placeholder="输入常用语内容..."
             />
             <button
@@ -74,6 +74,7 @@
                     <div class="flex space-x-2">
                       <button
                         @click="useQuickReply(reply.text)"
+                        :disabled="loading"
                         class="px-2 py-1 bg-emerald-500 text-white text-xs rounded hover:bg-emerald-600 transition-colors"
                       >
                         使用
@@ -114,7 +115,7 @@
 <script lang="ts" setup>
 import { onBeforeUnmount, onMounted, onUnmounted, ref } from 'vue'
 import { useQuickReplies } from '../hooks/useQuickReplies'
-import { deepseekV3Translate } from '../translate'
+import { deepseekV3Translate } from '../utils/translate'
 import { wbs } from '../utils/WhatsBotStatus'
 
 const newQuickReply = ref('')
@@ -134,6 +135,8 @@ const enableQuickReply = ref(true)
 const showInChat = ref(true)
 const autoComplete = ref(false)
 const sendTranslation = ref(wbs.sendTranslation || false)
+
+const loading = ref(false)
 
 function toggleTranslation() {
   sendTranslation.value = !sendTranslation.value
@@ -160,13 +163,18 @@ async function loadStorage() {
 }
 
 async function useQuickReply(reply: string) {
-  let elementBefore = document.querySelector(
-    'div[aria-activedescendant][aria-placeholder="输入消息"]>p[dir=auto].selectable-text.copyable-text.x15bjb6t.x1n2onr6',
-  ) as HTMLElement
-  let elementAfter = document.querySelector(
-    'div[aria-activedescendant][aria-placeholder="输入消息"]>p[dir=ltr].selectable-text.copyable-text.x15bjb6t.x1n2onr6',
-  ) as HTMLElement
-  await simulateTyping(elementAfter ?? elementBefore, reply)
+  loading.value = true
+  try {
+    let elementBefore = document.querySelector(
+      'div[aria-activedescendant][aria-placeholder="输入消息"]>p[dir=auto].selectable-text.copyable-text.x15bjb6t.x1n2onr6',
+    ) as HTMLElement
+    let elementAfter = document.querySelector(
+      'div[aria-activedescendant][aria-placeholder="输入消息"]>p[dir=ltr].selectable-text.copyable-text.x15bjb6t.x1n2onr6',
+    ) as HTMLElement
+    await simulateTyping(elementAfter ?? elementBefore, reply)
+  }finally {
+    loading.value = false
+  }
 }
 
 async function simulateTyping(element: HTMLElement, text: string) {

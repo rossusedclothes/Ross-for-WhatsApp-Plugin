@@ -2,15 +2,67 @@
   <div>
     <TopTabs @select="onSelect" />
     <popup></popup>
-    <QuestionAnswer></QuestionAnswer>
-    <!--    <Popup-->
-    <!--      ref="popupRef"-->
-    <!--      v-model="visible"-->
-    <!--      title="提示标题"-->
-    <!--      content="这是测试文本"-->
-    <!--      @confirm="handleConfirm"-->
-    <!--      @cancel="handleCancel"-->
-    <!--    />-->
+    <QuestionAnswer :display="qaDisplay" ></QuestionAnswer>
+    <!--    通知-->
+    <div
+      style="position: fixed; top: 6%; left: 10%; background-color: rgba(0, 0, 0, 0.5)"
+      class="rounded-2xl"
+    >
+      <nav>
+        <button class="btn" v-if="dialog" @click="openDialog">关闭通知</button>
+        <button class="btn btn-primary" v-else @click="openDialog">打开通知</button>
+      </nav>
+    </div>
+    <div
+      class="rounded"
+      style="
+        position: fixed;
+        top: 5%;
+        left: 40%;
+        width: 40rem;
+        height: 20rem;
+        background-color: rgba(0, 0, 0, 0.5);
+        pointer-events: none;
+        overflow: auto;
+      "
+      :style="{
+        'pointer-events': dialog ? 'auto' : 'none',
+      }"
+      v-if="dialog"
+    >
+      <div class="flex justify-between items-center text-white text-2xl">
+        <span></span>
+        <span>👓通知</span>
+        <span @click="openDialog">❌</span>
+      </div>
+      <div class="flex justify-center items-start">
+        <div class="flex flex-col">
+          <div
+            style="background-color: green"
+            class="flex items-center justify-between m-2 h-6 px-2.5 rounded-md border border-white/10 bg-white/10"
+            v-for="(notify, index) in notifyMessage"
+            :key="notify.value"
+          >
+            <span
+              class="hover:scale-110"
+              @click="
+                () => {
+                  notifyMessage.splice(index, 1)
+                  setStore()
+                }
+              "
+              >❌</span
+            >
+            <button
+              class="text-white transition-all duration-150 hover:scale-105"
+              @click="copyToClipboard(notify.value)"
+            >
+              {{ notify.label }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -19,90 +71,73 @@ import { onMounted, onUnmounted, ref } from 'vue'
 import TopTabs from './TopTabs.vue'
 import Popup from './componses/Popup.vue'
 import { wbs } from './utils/WhatsBotStatus'
-import QuestionAnswer from './componses/QuestionAnswer.vue'
 import { ws } from './utils/ws'
-import Toastify from 'toastify-js'
 import { copyToClipboard } from './utils/common'
+import QuestionAnswer from './componses/QuestionAnswer.vue'
 
 const activeTab = ref<'overview' | 'contacts' | 'automation' | 'settings'>('overview')
-const popupRef = ref<InstanceType<typeof Popup> | null>(null)
 
 function onSelect(key: 'overview' | 'contacts' | 'automation' | 'settings') {
   activeTab.value = key
 }
-const visible = ref(false)
 
-function showPopup() {
-  visible.value = true
-}
+const dialog = ref(false)
+const notifyMessage = ref<Array<any>>([])
 
-function handleConfirm() {
-  console.log('确认操作')
-}
-
-function handleCancel() {
-  //span selectable-text copyable-text xkrh14z
-  //data-tab="11" aria-label="发送"
-  const element = document.querySelector('[data-tab="11"][aria-label="发送"]') as HTMLElement
-  console.log(element)
-  if (element) {
-    const originalClick = element.click
-    element.click = function () {
-      // 先执行你的方法
-      const span = document.querySelector(
-        '.span.selectable-text.copyable-text.xkrh14z',
-      ) as HTMLElement
-      console.log(span.innerText)
-      span.textContent = '测试文本'
-      // 再执行原始的点击逻辑
-      return originalClick.call(this)
-    }
-  }
-}
+const qaDisplay = ref (false)
 
 function listenerReply(response: any) {
   console.log(response)
   const data = JSON.parse(response.value)
   console.log(data)
   if (data && data.status === 200) {
-    Toastify({
-      text: `${data.message}`,
-      duration: -1,
-      newWindow: true,
-      close: true,
-      gravity: 'top', // `top` or `bottom`
-      position: 'center', // `left`, `center` or `right`
-      stopOnFocus: true, // Prevents dismissing of toast on hover
-      style: {
-        background: '#4faf47',
-      },
-      onClick: function () {
-        copyToClipboard(data.data.user_id)
-      },
-    }).showToast()
+    notifyMessage.value.push({
+      label: data.message,
+      value: data.data.user_id,
+    })
+    setStore()
   } else {
-    Toastify({
-      text: `${data.message}`,
-      duration: -1,
-      newWindow: true,
-      close: true,
-      gravity: 'top', // `top` or `bottom`
-      position: 'center', // `left`, `center` or `right`
-      stopOnFocus: true, // Prevents dismissing of toast on hover
-      style: {
-        background: 'darkred',
-      },
-      onClick: function () {},
-    }).showToast()
+    notifyMessage.value.push({
+      label: data.message,
+      value: '无效内容',
+    })
   }
 }
+function listenerFilterPhone(response: any) {
+  const data = JSON.parse(response.value)
+  console.log('listenerFilterPhone', data)
+  if (data && data.filter_phone) {
+    wbs.phoneFilter = data.filter_phone
+    console.log('data.filter_phone ', data.filter_phone)
+  }
+}
+
+const openDialog = () => {
+  dialog.value = !dialog.value
+}
+
+const setStore = () => {
+  chrome.storage.local.set({ notifyMessage: notifyMessage.value })
+}
+
+const loading = () => {
+  chrome.storage.local.get('notifyMessage', (data) => {
+    if (data.notifyMessage) {
+      notifyMessage.value = Object.values(data.notifyMessage)
+    }
+  })
+}
+
 onMounted(() => {
   ws.on('reply', listenerReply)
+  ws.on('filter_phone', listenerFilterPhone)
+  loading()
 
 })
 
 onUnmounted(() => {
   ws.off('reply', listenerReply)
+  ws.off('filter_phone', listenerFilterPhone)
   wbs.setStore()
 })
 </script>

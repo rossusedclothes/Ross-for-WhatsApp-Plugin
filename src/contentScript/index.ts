@@ -4,7 +4,7 @@ import '../index.css'
 import 'toastify-js/src/toastify.css'
 import { wbs } from './utils/WhatsBotStatus'
 import { setWaPhoneFilter } from './api/wa'
-import { observeMessageOut } from './translate'
+import { observeMessageOut } from './utils/translate'
 import { ws } from './utils/ws'
 
 console.info('contentScript is running')
@@ -13,24 +13,15 @@ ws.connect('ws://127.0.0.1:8000/api/ws')
 // 等待WhatsApp主界面加载完成
 function waitForWhatsAppMainPage(): Promise<void> {
   return new Promise<void>((resolve) => {
-    // 检查是否存在WhatsApp主界面的标志性元素
     const isMainPageLoaded = () => {
-      // WhatsApp Web主界面通常包含以下元素之一:
-      // 1. 聊天面板 (例如包含[data-testid="chat-list"]的元素)
-      // 2. 导航栏 (例如包含[data-testid="navbar"]的元素)
-      // 3. 应用容器 (例如包含#app的元素，且其内部有实际内容)
       const appElement = document.getElementById('app')
       if (!appElement) return false
-
-      // 检查app元素是否包含实际内容(而不是登录页面)
       const chatList = appElement.querySelector('[data-testid="chat-list"]')
       const navbar = appElement.querySelector('[data-testid="navbar"]')
       const mainPageElements = appElement.querySelectorAll('._aigs, ._ak_k, ._aigv') // WhatsApp Web的一些主界面类名
       console.log('正在检查WhatsApp主界面加载完成')
       return chatList || navbar || mainPageElements.length > 0
     }
-
-    // 如果已经加载完成，直接resolve
     if (isMainPageLoaded()) {
       console.log('WhatsApp主界面加载完成,加载UI')
       resolve()
@@ -108,9 +99,9 @@ function observeChatList() {
     wbs.currentPhone = currentPhone.innerText
     console.log('当前手机号码：', wbs.currentPhone)
   }
-  ws.send('filter_phone', {
-    phoneNumber: wbs.phoneFilter.join(','),
-  })
+  // ws.send('filter_phone', {
+  //   phoneNumber: wbs.phoneFilter.join(','),
+  // })
 
   /**
    * 【监听聊天列表】
@@ -248,25 +239,23 @@ document.addEventListener(
         const phone_number = texts[1]
         const isInFilter = wbs.phoneFilter.some((number) => number === phone_number)
         if (isInFilter) {
-          wbs.phoneFilter = wbs.phoneFilter.filter((number) => number !== phone_number)
-          setWaPhoneFilter(phone_number).then((res) => {
-            if (res) {
+          setWaPhoneFilter(phone_number, 'open').then((res) => {
+            if (res && res.data) {
+              wbs.phoneFilter = res.data
               target.style.backgroundColor = 'darkred'
               target.innerText = 'close 🤖'
             }
           })
         } else {
-          // 添加
-          wbs.addFilterPhone(phone_number)
-          setWaPhoneFilter(phone_number).then((res) => {
-            if (res) {
-              // wbs.addFilterPhone(phone_number)
+          setWaPhoneFilter(phone_number, 'close').then((res) => {
+            if (res && res.data) {
+              wbs.phoneFilter = res.data
               target.style.backgroundColor = '#3cd2cd'
               target.innerText = 'open 🤖'
             }
           })
         }
-        console.log('当前过滤列表:', wbs.phoneFilter)
+        wbs.setStore()
       }
       return
     }

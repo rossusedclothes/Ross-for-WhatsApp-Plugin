@@ -8,7 +8,7 @@ export function copyToClipboard(text: string) {
         text: '复制成功',
         duration: 3000,
         gravity: 'top',
-        position: 'right',
+        position: 'center',
         backgroundColor: '#4faf47',
         className: 'toastify-custom',
       }).showToast()
@@ -18,7 +18,7 @@ export function copyToClipboard(text: string) {
         text: '复制失败',
         duration: 3000,
         gravity: 'top',
-        position: 'right',
+        position: 'center',
         backgroundColor: '#d33f33',
         className: 'toastify-custom',
       }).showToast()

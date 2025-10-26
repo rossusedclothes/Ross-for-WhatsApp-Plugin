@@ -1,5 +1,5 @@
 // 简单缓存，避免重复翻译相同文本
-import { wbs } from './utils/WhatsBotStatus'
+import { wbs } from './WhatsBotStatus'
 const translationCache = new Map<string, string>()
 let messageObserver: MutationObserver | null = null
 export async function observeMessageOut() {
@@ -25,14 +25,14 @@ export async function observeMessageOut() {
   }
   // start new observe target
   messageObserver.observe(targetNode, observerOptions)
-  console.log('开始监听消息')
+  // console.log('开始监听消息')
 }
 
 function handleNewMessageOut(mutationList: MutationRecord[]) {
   mutationList.forEach((mutation) => {
     switch (mutation.type) {
       case 'childList':
-        console.log('A child node has been added or removed.')
+        // console.log('A child node has been added or removed.')
         mutation.addedNodes.forEach((node) => {
           if (node.nodeType === Node.ELEMENT_NODE) {
             if (node instanceof Element) {
@@ -82,8 +82,9 @@ export const translate = async (messageInList: NodeListOf<Element>): Promise<voi
       translateDiv = document.createElement('div')
       translateDiv.className = 'translate-result'
       translateDiv.style.whiteSpace = 'pre-wrap'
+      translateDiv.style.color = 'gray'
       translateDiv.innerHTML =
-        '<div class="translate-header">---------------------翻译----------------------</div>'
+        '<div class="translate-header">-------------------------------------------</div>'
       containerRoot.insertAdjacentElement('beforeend', translateDiv)
     }
 
