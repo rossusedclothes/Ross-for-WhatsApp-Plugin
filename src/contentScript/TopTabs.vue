@@ -99,7 +99,7 @@
         'fixed top-10 right-0    flex bg-[#111b21] text-[#e9edef] z-[2147483647] shadow-xl transform transition-transform duration-300 ease-in-out',
         sidebarOpened ? 'translate-x-0' : 'translate-x-full',
       ]"
-      style="width: 35rem;height: 100%;"
+      style="width: 35rem; height: 100%"
     >
       <!-- 侧边栏导航 -->
       <div class="bg-[#0f1419] border-r border-white/10 flex flex-col" style="width: 150px">
@@ -174,6 +174,7 @@ import { wbs } from './utils/WhatsBotStatus'
 import Toastify from 'toastify-js'
 import RoBotLog from './views/RoBotLog.vue'
 import { ws } from './utils/ws'
+import ContactsView from './views/ContactsView.vue'
 
 const emit = defineEmits<{
   (e: 'select', key: TabKey): void
@@ -205,6 +206,13 @@ const features = [
   //   description: '设置自动回复规则',
   //   component: AutoReplyView
   // },
+  {
+    key: 'contacts',
+    name: '联系人',
+    icon: '👨‍👩‍👧‍👦',
+    description: '联系人',
+    component: ContactsView,
+  },
   {
     key: 'translation',
     name: '翻译支持',

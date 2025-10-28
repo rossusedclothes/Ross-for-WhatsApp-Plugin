@@ -56,11 +56,11 @@ class WhatsBotStatus {
   }
 
   setStore() {
-    chrome.storage.sync.set({ wbs: this })
+    chrome.storage.local.set({ wbs: this })
   }
 
   getStore() {
-    chrome.storage.sync.get(['wbs'], (result) => {
+    chrome.storage.local.get('wbs', (result) => {
       if (result.wbs) {
         this.isLogin = result.wbs.isLogin ?? false
         this.botReply = result.wbs.botReply ?? 'open'

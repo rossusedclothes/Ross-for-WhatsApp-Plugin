@@ -8,3 +8,7 @@ gulp
   .src('build/**', { encoding: false })
   .pipe(zip(`${manifest.name.replaceAll(' ', '-')}-${manifest.version}.zip`))
   .pipe(gulp.dest('package'))
+
+
+
+

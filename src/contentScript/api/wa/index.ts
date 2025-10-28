@@ -37,6 +37,14 @@ export async function postWaAdvertisement() {
   })
 }
 
+export async function  getLabelsApi(){
+  return await request.get(`${url}/labels`)
+}
+
+export async function getContactsExportApi(param: any){
+  return await request.get(`${url}/contacts/export`, param)
+}
+
 export async function putWaAdvertisement(params: any) {
   return await request.put(`${url}/advertisement`, params)
 }
@@ -129,4 +137,47 @@ export const massSendingApiUpload = async (data: any) => {
     body: data,
   })
   return response
+}
+
+
+/**
+ * 通用文件下载函数
+ * @param path 接口地址
+ * @param params 查询参数对象，可选
+ * @param filename 下载文件名，可选
+ */
+export async function downloadFile(path:string,params?: Record<string, any>, filename?: string) {
+  try {
+    // 构建带查询参数的 URL
+    const query = params
+      ? '?' + new URLSearchParams(params as Record<string, string>).toString()
+      : ''
+
+    const response = await fetch(url+ path + query, {
+      method: 'GET'
+    })
+
+    if (!response.ok) {
+      throw new Error(`请求失败，状态码: ${response.status}`)
+    }
+
+    const blob = await response.blob()
+    const downloadUrl = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = downloadUrl
+
+    // 文件名处理：优先参数 filename，其次取响应头
+    const contentDisposition = response.headers.get('Content-Disposition')
+    if (!filename && contentDisposition) {
+      const match = contentDisposition.match(/filename="?([^"]+)"?/)
+      if (match && match[1]) filename = match[1]
+    }
+    link.download = filename || `file_${Date.now()}`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    window.URL.revokeObjectURL(downloadUrl)
+  } catch (err) {
+    console.error('下载失败', err)
+  }
 }

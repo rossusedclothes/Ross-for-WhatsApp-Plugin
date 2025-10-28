@@ -1,7 +1,21 @@
 <template>
   <div class="space-y-6 overflow-y-scroll max-h-128">
     <div class="bg-white/5 rounded-lg p-6">
-      <h3 class="text-lg font-semibold text-white mb-4">消息群发设置</h3>
+      <label class=" text-sm font-medium text-gray-300 mb-2">标签</label>
+      <div class="space-x-4 text-white p-2">
+        <div class="flex items-center text-white">
+          <select
+            v-model="currentLabel"
+            class="bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            @change="changeLabel"
+          >
+            <option value="">请选择标签</option>
+            <option class="text-white" v-for="(item, index) in labelsList" :key="item.label">
+              {{ item.label }}
+            </option>
+          </select>
+        </div>
+      </div>
 
       <div class="space-y-4">
         <div>
@@ -104,8 +118,8 @@ Wati Hong Kong
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue'
-import { massSendingApi, massSendingApiUpload } from '../api/wa'
+import { computed, onMounted, reactive, ref } from 'vue'
+import { getLabelsApi, massSendingApiUpload } from '../api/wa'
 
 const phoneNumbers = ref('')
 const messageContent = ref('')
@@ -117,6 +131,22 @@ const failedCount = ref(0)
 const selectedFile = ref(null)
 const errorMessage = ref('')
 const fileInput = ref(null)
+
+const labelsList = reactive(Array<any>())
+const currentLabel = ref('')
+
+const changeLabel = () => {
+  if (labelsList && labelsList.length > 0) {
+    phoneNumbers.value = labelsList
+      .filter((item) => item?.label === currentLabel?.value && item?.chatlist)
+      .flatMap(item =>
+        item.chatlist.map(chat => chat.replace('@c.us','').replace('@g.us',''))
+      )
+      .filter((chat, index, array) => array.indexOf(chat) === index) // 去重
+      .join('\n');
+  }
+
+}
 
 // file size limit 50MB (unit: byte)
 const MAX_FILE_SIZE = 50 * 1024 * 1024
@@ -208,7 +238,7 @@ async function startBroadcast() {
   }
   const response = await massSendingApiUpload(formDataToSend)
 
-  const reader:any = response.body?.getReader()
+  const reader: any = response.body?.getReader()
   const decoder = new TextDecoder()
   try {
     while (true) {
@@ -239,6 +269,17 @@ function stopBroadcast() {
   console.log('停止群发')
   // 这里实现停止群发逻辑
 }
+
+const getLabels = async () => {
+  const response = await getLabelsApi()
+  if (response.status === 'ok') {
+    labelsList.push(...response.data)
+  }
+}
+
+onMounted(async () => {
+  await getLabels()
+})
 </script>
 
 <style scoped></style>

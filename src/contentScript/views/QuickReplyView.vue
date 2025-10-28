@@ -1,8 +1,14 @@
 <template xmlns="http://www.w3.org/1999/html">
   <div class="space-y-6 overflow-y-scroll max-h-128">
     <div class="bg-white/5 rounded-lg p-6">
-      <h3 class="text-lg font-semibold text-white mb-4">常用语管理</h3>
+      <div class="text-white">
+        <div class="mb-4">
+          <span class="flex flex-row justify-center items-center">
+            <label class="text-2xl">{{ realTimePhone }}</label>
+          </span>
 
+        </div>
+      </div>
       <div class="space-y-4">
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-2">添加常用语</label>
@@ -113,7 +119,7 @@
 </template>
 
 <script lang="ts" setup>
-import { onBeforeUnmount, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, onUnmounted, ref, watchEffect } from 'vue'
 import { useQuickReplies } from '../hooks/useQuickReplies'
 import { deepseekV3Translate } from '../utils/translate'
 import { wbs } from '../utils/WhatsBotStatus'
@@ -172,7 +178,7 @@ async function useQuickReply(reply: string) {
       'div[aria-activedescendant][aria-placeholder="输入消息"]>p[dir=ltr].selectable-text.copyable-text.x15bjb6t.x1n2onr6',
     ) as HTMLElement
     await simulateTyping(elementAfter ?? elementBefore, reply)
-  }finally {
+  } finally {
     loading.value = false
   }
 }
@@ -198,7 +204,9 @@ async function simulateTyping(element: HTMLElement, text: string) {
   element.dispatchEvent(inputEvent)
   // 根据长度计算等待时间
   await new Promise((r) => setTimeout(r, 100))
-  const sendBtn =  document.querySelector('div[aria-label="发送"][aria-expanded="false"][role="button"]') as HTMLElement
+  const sendBtn = document.querySelector(
+    'div[aria-label="发送"][aria-expanded="false"][role="button"]',
+  ) as HTMLElement
   console.log('sendBtn', sendBtn)
   if (sendBtn) {
     sendBtn.click()
@@ -214,14 +222,39 @@ async function clearWithKeyboard(element: HTMLElement) {
   )
 }
 
+let timeoutId: any = null
+let intervalId: any = null
+const realTimePhone = ref<any>('')
+
+// 轮询检查 currentPhone 的变化
+const startWatchingPhone = () => {
+  let lastPhone = wbs.currentPhone
+
+  intervalId = setInterval(() => {
+    if (wbs.currentPhone !== lastPhone) {
+      lastPhone = wbs.currentPhone
+
+      // 防抖更新
+      clearTimeout(timeoutId)
+      timeoutId = setTimeout(() => {
+        realTimePhone.value = wbs.currentPhone
+      }, 500)
+    }
+  }, 100) // 每100ms检查一次
+}
+
 onMounted(async () => {
   await loadStorage()
+  realTimePhone.value = wbs.currentPhone // 初始值
+  startWatchingPhone()
 })
 
 onUnmounted(() => {
   chrome.storage.local.set({
     quickReplies: quickReplies.value,
   })
+  clearTimeout(timeoutId)
+  clearInterval(intervalId)
 })
 
 onBeforeUnmount(() => {

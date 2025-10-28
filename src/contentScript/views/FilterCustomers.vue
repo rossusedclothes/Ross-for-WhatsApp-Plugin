@@ -72,10 +72,8 @@ async function setFilterPhoneNumbers() {
   }
 }
 function refresh(toast: boolean) {
-  console.log(wbs.phoneFilter)
   const numbers = wbs.phoneFilter
   filterPhoneNumbers.value = numbers?.join('\n')
-  console.log(filterPhoneNumbers.value)
   if (toast) {
     Toastify({
       text: '刷新成功',
