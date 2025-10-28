@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { getContactsExportApi, getLabelsApi,downloadFile } from '../api/wa'
+import { getContactsExportApi, getLabelsAndChatsApi,downloadFile } from '../api/wa'
 import Toastify from 'toastify-js'
 
 // 标签与当前选择
@@ -12,7 +12,7 @@ const previewTableData = ref<any[]>([])
 
 // 获取标签
 const fetchLabels = async () => {
-  const { status, data } = await getLabelsApi()
+  const { status, data } = await getLabelsAndChatsApi()
   if (status === 'ok' && Array.isArray(data)) {
     labels.value = data
   }

@@ -4,7 +4,11 @@ import { request } from '../../utils/request'
 const url = 'http://127.0.0.1:8000/api'
 const baseUrl = 'http://127.0.0.1:8000'
 
-// 优化版本
+/*
+* ==================================
+*  v2 api
+* ==================================
+* */
 export async function getWaQrCode() {
   return await request.get(`${url}/qrcode`)
 }
@@ -37,13 +41,6 @@ export async function postWaAdvertisement() {
   })
 }
 
-export async function  getLabelsApi(){
-  return await request.get(`${url}/labels`)
-}
-
-export async function getContactsExportApi(param: any){
-  return await request.get(`${url}/contacts/export`, param)
-}
 
 export async function putWaAdvertisement(params: any) {
   return await request.put(`${url}/advertisement`, params)
@@ -57,7 +54,32 @@ export async function setFilterPhone(data: any) {
   return await request.post(`${url}/filter/phone`, data)
 }
 
-// ================================
+/*
+* ==================================
+*  script api
+* ==================================
+* */
+export async function  getLabelsAndChatsApi(){
+  return await request.get(`${url}/labelsAndChats`)
+}
+
+export async function  getLabelsApi(){
+  return await request.get(`${url}/labels`)
+}
+
+export async function getChatListApi(){
+  return await request.get(`${url}/chatList`)
+}
+
+export async function getContactsExportApi(param: any){
+  return await request.get(`${url}/contacts/export`, param)
+}
+
+/*
+* ==================================
+*  v1 api
+* ==================================
+* */
 export async function getQrCode() {
   try {
     const controller = new AbortController()

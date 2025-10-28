@@ -119,7 +119,7 @@ Wati Hong Kong
 
 <script lang="ts" setup>
 import { computed, onMounted, reactive, ref } from 'vue'
-import { getLabelsApi, massSendingApiUpload } from '../api/wa'
+import { getLabelsAndChatsApi, massSendingApiUpload } from '../api/wa'
 
 const phoneNumbers = ref('')
 const messageContent = ref('')
@@ -271,7 +271,7 @@ function stopBroadcast() {
 }
 
 const getLabels = async () => {
-  const response = await getLabelsApi()
+  const response = await getLabelsAndChatsApi()
   if (response.status === 'ok') {
     labelsList.push(...response.data)
   }
