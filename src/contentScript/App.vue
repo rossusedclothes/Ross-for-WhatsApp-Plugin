@@ -175,6 +175,10 @@ const injectNotifyButton = () => {
   }
 }
 
+const intjeter = ()=>{
+  document.querySelector("")
+}
+
 onMounted(() => {
   injectNotifyButton()
   ws.on('reply', listenerReply)

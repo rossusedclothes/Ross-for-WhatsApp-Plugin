@@ -5,7 +5,7 @@ import Toastify from 'toastify-js'
 
 // 标签与当前选择
 const labels = ref<any[]>([])
-const currentLabel = ref('all')
+const currentLabel = ref('All')
 
 // 表格数据
 const previewTableData = ref<any[]>([])
@@ -28,7 +28,7 @@ const preview = async () => {
   const { status, data } = await getContactsExportApi({ isDownload: false })
   if (status !== 'ok' || !Array.isArray(data)) return
   const filtered =
-    !currentLabel.value || currentLabel.value === 'all'
+    !currentLabel.value || currentLabel.value === 'All'
       ? data
       : data.filter((i) => {
           if (i.labels && i.labels.length) {
@@ -42,7 +42,7 @@ const export_excel = async () => {
     await downloadFile('/contacts/export', {
       isDownload: true,
       export_labels: currentLabel.value
-    }, `contacts_${currentLabel.value || 'all'}.xlsx`)
+    }, `contacts_${currentLabel.value || 'All'}.xlsx`)
   } catch (e) {
     Toastify({
       text: '导出失败' + e,
@@ -76,7 +76,7 @@ onMounted(fetchLabels)
         v-model="currentLabel"
         class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
       >
-        <option value="all">All</option>
+        <option value="All">All</option>
         <option v-for="(item, index) in labelsList" :key="index" :value="item">
           {{ item }}
         </option>
