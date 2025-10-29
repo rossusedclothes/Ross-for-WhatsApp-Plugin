@@ -3,6 +3,7 @@
     <TopTabs @select="onSelect" />
     <popup></popup>
     <QuestionAnswer :display="qaDisplay"></QuestionAnswer>
+    <ReBotFabButton></ReBotFabButton>
     <!--    通知-->
     <div
       style="position: fixed; top: 6%; left: 10%; background-color: rgba(0, 0, 0, 0.5)"
@@ -74,6 +75,7 @@ import { wbs } from './utils/WhatsBotStatus'
 import { ws } from './utils/ws'
 import { copyToClipboard } from './utils/common'
 import QuestionAnswer from './componses/QuestionAnswer.vue'
+import ReBotFabButton from './componses/ReBotFabButton.vue'
 
 const activeTab = ref<'overview' | 'contacts' | 'automation' | 'settings'>('overview')
 

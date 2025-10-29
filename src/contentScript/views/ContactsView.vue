@@ -11,7 +11,7 @@ const currentLabel = ref('All')
 const previewTableData = ref<any[]>([])
 
 // 获取标签
-const fetchLabels = async () => {
+const fetchLabelsAndChats = async () => {
   const { status, data } = await getLabelsAndChatsApi()
   if (status === 'ok' && Array.isArray(data)) {
     labels.value = data
@@ -54,7 +54,9 @@ const export_excel = async () => {
   }
 }
 
-onMounted(fetchLabels)
+onMounted(async ()=>{
+  await fetchLabelsAndChats()
+})
 </script>
 
 <template>

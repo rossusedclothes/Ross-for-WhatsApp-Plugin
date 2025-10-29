@@ -41,7 +41,8 @@
           <option
             v-for="(item, index) in labelList"
             :label="item.name"
-            :value="item.id" :key="item.id"
+            :value="item.id"
+            :key="item.id"
           ></option>
         </select>
         <textarea
@@ -85,7 +86,6 @@ const changeLabel = async () => {
       .map((item) => {
         return item.formattedTitle
       })
-
   } else {
     filterChatList = chatList.map((item) => {
       return item.formattedTitle
@@ -161,8 +161,8 @@ function refresh(toast: boolean) {
 
 onMounted(async () => {
   refresh(false)
-  fetchLabels()
-  fetchChatList()
+  await fetchLabels()
+  await fetchChatList()
 })
 </script>
 
