@@ -33,7 +33,7 @@
     >
       <div class="flex justify-between items-center text-white text-2xl">
         <span></span>
-        <span>👓通知 ({{notifyMessage.length}})</span>
+        <span>👓通知 ({{ notifyMessage.length }})</span>
         <span @click="openDialog">❌</span>
       </div>
       <div class="flex justify-center items-start">
@@ -177,8 +177,8 @@ const injectNotifyButton = () => {
   }
 }
 
-const intjeter = ()=>{
-  document.querySelector("")
+const intjeter = () => {
+  document.querySelector('')
 }
 
 onMounted(() => {

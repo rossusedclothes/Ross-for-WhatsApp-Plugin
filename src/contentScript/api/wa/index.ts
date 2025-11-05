@@ -5,10 +5,10 @@ const url = 'http://127.0.0.1:8000/api'
 const baseUrl = 'http://127.0.0.1:8000'
 
 /*
-* ==================================
-*  v2 api
-* ==================================
-* */
+ * ==================================
+ *  v2 api
+ * ==================================
+ * */
 export async function getWaQrCode() {
   return await request.get(`${url}/qrcode`)
 }
@@ -41,7 +41,6 @@ export async function postWaAdvertisement() {
   })
 }
 
-
 export async function putWaAdvertisement(params: any) {
   return await request.put(`${url}/advertisement`, params)
 }
@@ -55,31 +54,31 @@ export async function setFilterPhone(data: any) {
 }
 
 /*
-* ==================================
-*  script api
-* ==================================
-* */
-export async function  getLabelsAndChatsApi(){
+ * ==================================
+ *  script api
+ * ==================================
+ * */
+export async function getLabelsAndChatsApi() {
   return await request.get(`${url}/labelsAndChats`)
 }
 
-export async function  getLabelsApi(){
+export async function getLabelsApi() {
   return await request.get(`${url}/labels`)
 }
 
-export async function getChatListApi(){
+export async function getChatListApi() {
   return await request.get(`${url}/chatList`)
 }
 
-export async function getContactsExportApi(param: any){
+export async function getContactsExportApi(param: any) {
   return await request.get(`${url}/contacts/export`, param)
 }
 
 /*
-* ==================================
-*  v1 api
-* ==================================
-* */
+ * ==================================
+ *  v1 api
+ * ==================================
+ * */
 export async function getQrCode() {
   try {
     const controller = new AbortController()
@@ -161,22 +160,21 @@ export const massSendingApiUpload = async (data: any) => {
   return response
 }
 
-
 /**
  * 通用文件下载函数
  * @param path 接口地址
  * @param params 查询参数对象，可选
  * @param filename 下载文件名，可选
  */
-export async function downloadFile(path:string,params?: Record<string, any>, filename?: string) {
+export async function downloadFile(path: string, params?: Record<string, any>, filename?: string) {
   try {
     // 构建带查询参数的 URL
     const query = params
       ? '?' + new URLSearchParams(params as Record<string, string>).toString()
       : ''
 
-    const response = await fetch(url+ path + query, {
-      method: 'GET'
+    const response = await fetch(url + path + query, {
+      method: 'GET',
     })
 
     if (!response.ok) {

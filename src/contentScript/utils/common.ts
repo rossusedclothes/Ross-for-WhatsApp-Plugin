@@ -1,8 +1,8 @@
 import Toastify from 'toastify-js'
 
-
 export function copyToClipboard(text: string) {
-  navigator.clipboard.writeText(text)
+  navigator.clipboard
+    .writeText(text)
     .then(() => {
       Toastify({
         text: '复制成功',
@@ -13,7 +13,7 @@ export function copyToClipboard(text: string) {
         className: 'toastify-custom',
       }).showToast()
     })
-    .catch(err => {
+    .catch((err) => {
       Toastify({
         text: '复制失败',
         duration: 3000,
@@ -22,5 +22,5 @@ export function copyToClipboard(text: string) {
         backgroundColor: '#d33f33',
         className: 'toastify-custom',
       }).showToast()
-    });
+    })
 }

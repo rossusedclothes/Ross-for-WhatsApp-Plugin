@@ -2,11 +2,11 @@ class WhatsBotStatus {
   isLogin = false // 是否已登录 WhatsApp
   botReply = 'open' // 机器人回复模式
   authorization = '' // 登录 WhatsApp 的授权码
-  salesAgent = ''  // 销售人员手机号
+  salesAgent = '' // 销售人员手机号
   phoneFilter = [''] // 过滤手机号
-  sendTranslation =  false // 是否发送翻译
+  sendTranslation = false // 是否发送翻译
   currentPhone: string | undefined = '' // 当前聊天窗口的手机号 或者昵称
-  salesStatus = "online" // or "offline" // 客服状态
+  salesStatus = 'online' // or "offline" // 客服状态
 
   translation: { [key: string]: string | boolean } = {
     translateMethod: 'GLM-4 Flash',
@@ -16,7 +16,6 @@ class WhatsBotStatus {
     autoTranslateOut: false,
     showOriginal: false,
   }
-
 
   constructor() {
     this.getStore()
@@ -28,8 +27,8 @@ class WhatsBotStatus {
     this.salesAgent = ''
     this.phoneFilter = ['']
     this.sendTranslation = false
-    this.currentPhone =undefined
-    this.salesStatus = "online"
+    this.currentPhone = undefined
+    this.salesStatus = 'online'
     this.translation = {
       translateMethod: 'GLM-4 Flash',
       sourceLanguage: 'auto',
@@ -68,7 +67,7 @@ class WhatsBotStatus {
         this.authorization = result.wbs.authorization ?? ''
         this.salesAgent = result.wbs.salesAgent ?? ''
         this.currentPhone = result.wbs.currentPhone ?? undefined
-        this.salesStatus = result.wbs.salesStatus ?? "online"
+        this.salesStatus = result.wbs.salesStatus ?? 'online'
         this.translation = result.wbs.translation ?? {}
       }
     })

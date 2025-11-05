@@ -1,9 +1,6 @@
 <template>
   <teleport to="body" v-if="visible">
-    <div
-      class="popup-overlay"
-      @click="handleOverlayClick"
-    >
+    <div class="popup-overlay" @click="handleOverlayClick">
       <div
         ref="popupRef"
         class="popup-box"
@@ -16,13 +13,7 @@
           <slot name="title">
             <span class="popup-title">{{ title }}</span>
           </slot>
-          <button
-            v-if="showClose"
-            class="popup-close"
-            @click="hide"
-          >
-            ×
-          </button>
+          <button v-if="showClose" class="popup-close" @click="hide">×</button>
         </div>
 
         <!-- 内容区域 -->
@@ -35,17 +26,10 @@
         <!-- 底部按钮区域 -->
         <div v-if="showFooter || $slots.footer" class="popup-footer">
           <slot name="footer">
-            <button
-              v-if="showCancel"
-              class="popup-btn popup-btn-cancel"
-              @click="handleCancel"
-            >
+            <button v-if="showCancel" class="popup-btn popup-btn-cancel" @click="handleCancel">
               {{ cancelText }}
             </button>
-            <button
-              class="popup-btn popup-btn-confirm"
-              @click="handleConfirm"
-            >
+            <button class="popup-btn popup-btn-confirm" @click="handleConfirm">
               {{ confirmText }}
             </button>
           </slot>
@@ -56,19 +40,20 @@
 </template>
 
 <script setup lang="ts">
-import {
-  ref,
-  computed,
-  watch,
-  nextTick,
-  onMounted,
-  onUnmounted
-} from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 
 // Props 定义
 interface Props {
   modelValue?: boolean
-  placement?: 'top' | 'top-start' | 'top-end' | 'bottom' | 'bottom-start' | 'bottom-end' | 'left' | 'right'
+  placement?:
+    | 'top'
+    | 'top-start'
+    | 'top-end'
+    | 'bottom'
+    | 'bottom-start'
+    | 'bottom-end'
+    | 'left'
+    | 'right'
   title?: string
   content?: string
   width?: string | number
@@ -97,17 +82,17 @@ const props = withDefaults(defineProps<Props>(), {
   closeOnClickOverlay: true,
   closeOnPressEscape: true,
   appendToBody: true,
-  offset: 8
+  offset: 8,
 })
 
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]
-  'open': []
-  'opened': []
-  'close': []
-  'closed': []
-  'confirm': []
-  'cancel': []
+  open: []
+  opened: []
+  close: []
+  closed: []
+  confirm: []
+  cancel: []
 }>()
 
 // 响应式数据
@@ -125,16 +110,19 @@ const popupStyle = computed(() => {
 })
 
 // 监听显示状态
-watch(() => props.modelValue, (newVal) => {
-  visible.value = newVal
-  if (newVal) {
-    nextTick(() => {
-      emit('opened')
-    })
-  } else {
-    emit('closed')
-  }
-})
+watch(
+  () => props.modelValue,
+  (newVal) => {
+    visible.value = newVal
+    if (newVal) {
+      nextTick(() => {
+        emit('opened')
+      })
+    } else {
+      emit('closed')
+    }
+  },
+)
 
 watch(visible, (newVal) => {
   emit('update:modelValue', newVal)
@@ -238,7 +226,8 @@ function updatePosition() {
   if (left < 0) left = props.offset
   if (left + popupRect.width > viewportWidth) left = viewportWidth - popupRect.width - props.offset
   if (top < 0) top = props.offset
-  if (top + popupRect.height > viewportHeight) top = viewportHeight - popupRect.height - props.offset
+  if (top + popupRect.height > viewportHeight)
+    top = viewportHeight - popupRect.height - props.offset
 
   popup.style.top = `${top}px`
   popup.style.left = `${left}px`
@@ -259,7 +248,7 @@ onUnmounted(() => {
 defineExpose({
   show,
   hide,
-  updatePosition
+  updatePosition,
 })
 </script>
 

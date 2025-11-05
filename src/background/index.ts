@@ -28,6 +28,3 @@ chrome.runtime.onInstalled.addListener((details) => {
     openOrFocusWhatsApp('安装或更新触发')
   }
 })
-
-
-

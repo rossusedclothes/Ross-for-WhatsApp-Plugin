@@ -140,8 +140,11 @@ function startAnalysis() {
   }
 }
 onMounted(async () => {
-  if (!wbs.currentPhone) {currentPhone.value = ''}
-  else {currentPhone.value = wbs.currentPhone}
+  if (!wbs.currentPhone) {
+    currentPhone.value = ''
+  } else {
+    currentPhone.value = wbs.currentPhone
+  }
 })
 </script>
 

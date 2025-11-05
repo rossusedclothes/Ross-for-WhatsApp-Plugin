@@ -6,7 +6,6 @@
           <span class="flex flex-row justify-center items-center">
             <label class="text-2xl">{{ realTimePhone }}</label>
           </span>
-
         </div>
       </div>
       <div class="space-y-4">

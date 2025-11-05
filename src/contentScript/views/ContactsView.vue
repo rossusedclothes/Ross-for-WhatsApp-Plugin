@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { getContactsExportApi, getLabelsAndChatsApi,downloadFile } from '../api/wa'
+import { getContactsExportApi, getLabelsAndChatsApi, downloadFile } from '../api/wa'
 import Toastify from 'toastify-js'
 
 // 标签与当前选择
@@ -39,10 +39,14 @@ const preview = async () => {
 }
 const export_excel = async () => {
   try {
-    await downloadFile('/contacts/export', {
-      isDownload: true,
-      export_labels: currentLabel.value
-    }, `contacts_${currentLabel.value || 'All'}.xlsx`)
+    await downloadFile(
+      '/contacts/export',
+      {
+        isDownload: true,
+        export_labels: currentLabel.value,
+      },
+      `contacts_${currentLabel.value || 'All'}.xlsx`,
+    )
   } catch (e) {
     Toastify({
       text: '导出失败' + e,
@@ -54,7 +58,7 @@ const export_excel = async () => {
   }
 }
 
-onMounted(async ()=>{
+onMounted(async () => {
   await fetchLabelsAndChats()
 })
 </script>

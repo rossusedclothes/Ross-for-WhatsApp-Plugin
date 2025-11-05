@@ -18,7 +18,10 @@ class WebSocketService {
     this.url = url
 
     // 避免重复连接
-    if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) {
+    if (
+      this.ws &&
+      (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)
+    ) {
       console.log('⚠️ WebSocket 已连接或正在连接')
       return
     }
@@ -37,7 +40,7 @@ class WebSocketService {
       try {
         const data = JSON.parse(event.data)
         const handlers = this.listeners.get(data.type)
-        if (handlers) handlers.forEach(fn => fn(data))
+        if (handlers) handlers.forEach((fn) => fn(data))
       } catch (err) {
         console.error('消息解析错误', err)
       }
@@ -62,7 +65,7 @@ class WebSocketService {
 
     const delay = Math.min(
       this.RECONNECT_BASE_DELAY * Math.pow(2, this.reconnectAttempts),
-      this.MAX_RECONNECT_DELAY
+      this.MAX_RECONNECT_DELAY,
     )
 
     console.log(`🔁 ${delay / 1000}s 后重连 (第 ${this.reconnectAttempts + 1} 次)`)

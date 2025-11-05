@@ -37,9 +37,9 @@
     <!-- 已登录状态 - 显示个人信息 -->
     <div v-else class="profile-section">
       <div class="flex flex-row justify-center items-center pb-2">
-<!--        <button class="btn btn-primary gap-2" @click="closeAutomationBrowser">-->
-<!--          关闭自动化浏览器(暂不可用)-->
-<!--        </button>-->
+        <!--        <button class="btn btn-primary gap-2" @click="closeAutomationBrowser">-->
+        <!--          关闭自动化浏览器(暂不可用)-->
+        <!--        </button>-->
       </div>
       <div class="profile-header">
         <div class="profile-avatar">
@@ -242,9 +242,7 @@ onMounted(async () => {
   ws.on('get_qrcode', handel_qrcode)
 })
 
-const closeAutomationBrowser = async () => {
-
-}
+const closeAutomationBrowser = async () => {}
 
 onUnmounted(async () => {
   await chrome.storage.local.set({ userinfo: userInfo.value })

@@ -167,7 +167,10 @@ export const translateLanguage = async (text: string): Promise<string> => {
   }
 }
 
-export const googleTranslate = async (text: string, param: string='en|zh-CN'): Promise<string> => {
+export const googleTranslate = async (
+  text: string,
+  param: string = 'en|zh-CN',
+): Promise<string> => {
   const [sl, tl] = param.split('|')
   const url = `https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=${sl}&tl=${tl}&q=${encodeURIComponent(
     text,
@@ -241,7 +244,7 @@ ${param}`,
   }
 }
 
-export const deepseekV3Translate = async (text: string, param: string='en|zh-CN') => {
+export const deepseekV3Translate = async (text: string, param: string = 'en|zh-CN') => {
   const token = 'sk-ghtsknqgmjnnqxjbjmvcvczoprsuywkhfkxrjthwqemkdrfx' // 替换成你的实际 token
   const response = await fetch('https://api.siliconflow.cn/v1/chat/completions', {
     method: 'POST',
@@ -281,5 +284,3 @@ ${param}`,
 }
 
 export const siliconflowTranslate = async (param: string, text: string) => {}
-
-

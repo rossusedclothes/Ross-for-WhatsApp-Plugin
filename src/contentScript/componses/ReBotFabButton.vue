@@ -35,7 +35,7 @@ const injectNotifyButton = () => {
     divChatBox.value.style.cssText = `
   position: fixed;
   bottom: 70px;
-  left: ${rect.right-buttonRef.value.offsetLeft}px;
+  left: ${rect.right - buttonRef.value.offsetLeft}px;
   `
     console.log('divChatBox', divChatBox.value)
     console.log('buttonRef.value', rect.top, rect.right)

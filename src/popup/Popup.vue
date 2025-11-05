@@ -63,7 +63,7 @@
             </div>
           </div>
 
-          {{resultMessage}}
+          {{ resultMessage }}
           <div v-if="copySuccess" class="mt-2 text-sm text-green-600">✓ 已复制到剪贴板</div>
         </div>
 
@@ -125,7 +125,7 @@
 
 <script setup>
 import { computed, ref } from 'vue'
-import { postActivationCodeApply } from "../contentScript/api/activecode/activecode.ts"
+import { postActivationCodeApply } from '../contentScript/api/activecode/activecode.ts'
 
 const popupList = ref([
   {
@@ -140,7 +140,7 @@ const popupList = ref([
   },
 ])
 const activeName = ref('申请注册码')
-const resultMessage = ref ('')
+const resultMessage = ref('')
 const applyForm = ref({
   username: '',
   contact: '',
@@ -192,11 +192,11 @@ const applyCode = async () => {
   }
   const resp = await postActivationCodeApply(applyForm.value)
   console.log(resp)
-  if (resp.data && resp.code === 200 && resp.message==="success") {
+  if (resp.data && resp.code === 200 && resp.message === 'success') {
     generatedCode.value = resp.data.code
     copySuccess.value = false
     resultMessage.value = `成功申请试用激活码`
-  }else{
+  } else {
     generatedCode.value = resp.data.code
     copySuccess.value = false
     resultMessage.value = `试用激活码已申请过`

@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-6 overflow-y-scroll max-h-128">
     <div class="bg-white/5 rounded-lg p-6">
-      <label class=" text-sm font-medium text-gray-300 mb-2">标签</label>
+      <label class="text-sm font-medium text-gray-300 mb-2">标签</label>
       <div class="space-x-4 text-white p-2">
         <div class="flex items-center text-white">
           <select
@@ -139,13 +139,12 @@ const changeLabel = () => {
   if (labelsList && labelsList.length > 0) {
     phoneNumbers.value = labelsList
       .filter((item) => item?.label === currentLabel?.value && item?.chatlist)
-      .flatMap(item =>
-        item.chatlist.map(chat => chat.replace('@c.us','').replace('@g.us',''))
+      .flatMap((item) =>
+        item.chatlist.map((chat) => chat.replace('@c.us', '').replace('@g.us', '')),
       )
       .filter((chat, index, array) => array.indexOf(chat) === index) // 去重
-      .join('\n');
+      .join('\n')
   }
-
 }
 
 // file size limit 50MB (unit: byte)
